@@ -67,7 +67,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><nav class="sports" aria-label="Sports"><div class="wrap"><a class="all" href="../">ALL</a><a href="../mlb/">MLB</a><a href="../nhl/">NHL</a><a href="../nba/">NBA</a><a href="../wnba/">WNBA</a><a href="../nfl/">NFL</a><a href="../cbb/">CBB</a><a href="../cfb/">CFB</a><a href="../epl/">EPL</a><a href="../mls/">MLS</a><a href="../ucl/">UCL</a><a class="on" aria-current="true" href="./">F1 · GOLF · TENNIS</a></div></nav><div class="wrap bar">
 <a class="brand" href="../"><svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="7" fill="#0d1318"/><path d="M6 24h6v-8h8v-6h6v14z" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round"/></svg>Podium<b>INDEX</b></a>
 <nav class="pd-nav" id="nav"></nav>
 </div></header>
@@ -136,7 +136,10 @@ function f1bind(){
 function ymd(d){return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')}
 async function golf(){
   const d=new Date();d.setUTCDate(d.getUTCDate()+S.golf.off*7);
-  let j;try{j=await jget('https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard?dates='+ymd(d))}catch(e){return err(e)}
+  let j;try{j=await jget('https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard?dates='+ymd(d));
+    /* between events (the off-season) show the latest one played instead of an empty page */
+    for(let back=1;S.golf.off===0&&!(j.events||[]).length&&back<=10;back++){const p=new Date(d);p.setUTCDate(p.getUTCDate()-back*7);j=await jget('https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard?dates='+ymd(p))}
+  }catch(e){return err(e)}
   const nb=`<div class="pd-bar"><button class="btn sm" data-o="-1">‹ Earlier week</button><button class="btn sm" data-o="0">This week</button><button class="btn sm" data-o="1">Later week ›</button></div>`;
   const ev=(j.events||[])[0];
   if(!ev)return nb+`<div class="pd-card"><div class="pd-msg">No PGA Tour event in the week of ${d.toISOString().slice(0,10)}.</div></div>`;

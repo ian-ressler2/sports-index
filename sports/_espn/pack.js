@@ -222,13 +222,13 @@ SPORT.loadGameFresh = async (id, D, lg) => {
   const j = await getJSON(`${espnSite(lg || ESPN.lg)}/summary?event=${id}`);
   const comp = j.header?.competitions?.[0]; if (!comp) throw new Error('Game not found');
   const tm = w => { const c = comp.competitors.find(k => k.homeAway === w); return { id: +c.team.id, abbr: c.team.abbreviation, name: c.team.displayName, logo: espnLogo(c.team), color: c.team.color ? '#' + c.team.color : '', score: +c.score }; };
-  const G = { id, sim: false, date: (comp.date || '').slice(0, 10), sub: comp.status?.type?.detail || '', home: tm('home'), away: tm('away'), ev: [], tot: 0 };
+  const G = { id, sim: false, date: comp.date ? new Date(comp.date).toLocaleDateString('en-CA') : '', sub: comp.status?.type?.detail || '', home: tm('home'), away: tm('away'), ev: [], tot: 0 };
   G.videos = espnClips(j.videos);
   G.live = comp.status?.type?.state === 'in';
   try { G.box = espnBox(j, G); } catch (e) { /* the replay works without a box score */ }
   SPORT.gameEvents(j, G); return G;
 };
-SPORT.loadGame = (id, D, lg) => cached(`game:${id}:${SPORT.evVer || 1}:b1${lg ? ':' + lg : ''}`, 600e3, () => SPORT.loadGameFresh(id, D, lg));
+SPORT.loadGame = (id, D, lg) => cached(`game:${id}:${SPORT.evVer || 1}:b2${lg ? ':' + lg : ''}`, 600e3, () => SPORT.loadGameFresh(id, D, lg));
 
 const GAMES_OPTS = [[5, 'Last 5 games'], [10, 'Last 10 games'], [20, 'Last 20 games'], [40, 'Last 40 games'], [0, 'Whole season']];
 

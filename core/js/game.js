@@ -122,13 +122,24 @@ App.pages.games = async function ({ q, D, el }) {
   mount(out, [...byDay].map(([d, gs]) => h('div', { class: 'stack', style: { marginBottom: '16px' } }, h('div', { class: 'daysep' }, new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), h('div', { class: 'gcards', html: gs.map(card).join('') }))));
 };
 
+/* the top of a game page: both teams in their colours, and the score */
+function matchupBanner(G, D) {
+  const day = /^\d{4}-\d\d-\d\d$/.test(G.date) ? new Date(G.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : G.date || '';
+  const side = (t, cls, other) => `<span class="mu-t ${cls}${!G.live && t.score < other.score ? ' l' : ''}"><i>${logoImg(t.logo)}</i><span class="mu-n">${esc(t.name)}</span> <b class="mu-s">${isFinite(t.score) ? t.score : ''}</b></span>`;
+  return h('div', { class: 'panel mu', style: { '--a1': teamHue(D, G.away.id), '--h1': teamHue(D, G.home.id) } },
+    h('div', { class: 'mu-top' }, G.live ? h('span', { class: 'dot' }) : null, h('span', {}, `${day} · ${G.live ? 'LIVE' : 'REPLAY'}${G.sub ? ' · ' + G.sub : ''}`)),
+    h('h1', { html: `${side(G.away, 'away', G.home)} <span class="mu-at">at</span> ${side(G.home, 'home', G.away)}` }));
+}
+
 /* ---------- one real game ---------- */
 App.pages.game = async function ({ path, q, D, el }) {
   const id = path[1]; mount(el, loadingEl('Loading play by play'));
   let G; try { G = await SPORT.loadGame(id, D, q?.lg); if (G.live && SPORT.loadGameFresh) G = await SPORT.loadGameFresh(id, D, q?.lg); } catch (e) { mount(el, errorEl(e, () => render(true))); return; }
-  const head = pageHead(`${G.date || ''} · ${G.live ? 'LIVE' : 'REPLAY'}`, `${G.away.name} at ${G.home.name}`, G.sub || '', SPORT.sim ? h('a', { class: 'btn sm', href: href('/sim', { h: G.home.id, a: G.away.id }) }, 'Simulate this matchup') : null);
-  const host = h('div', { class: 'stack' }); mount(el, h('div', { style: { marginBottom: '6px' } }, h('a', { class: 'cap', href: href('/games') }, '‹ All games')), head, highlightsPanel(G.videos) ? h('div', { style: { margin: '14px 0' } }, highlightsPanel(G.videos, 'Game highlights')) : null, host);
+  let banner = matchupBanner(G, D);
+  const host = h('div', { class: 'stack' }), hl = highlightsPanel(G.videos, 'Game highlights');
+  mount(el, h('div', { class: 'row sb', style: { marginBottom: '10px' } }, h('a', { class: 'btn sm', href: href('/games') }, '‹ All games'), h('div', { class: 'row', style: { gap: '8px' } }, SPORT.sim ? h('a', { class: 'btn sm', href: href('/sim', { h: G.home.id, a: G.away.id }) }, 'Simulate this matchup') : null, shareBtn())), banner, host);
   let view = gameViewer(host, G, D), bx = boxScorePanel(G, D); if (bx) el.append(bx);
+  if (hl) el.append(h('div', { style: { marginTop: '16px' } }, hl));
   /* a game in progress: ask again every 20 seconds and, when something happened, rebuild the replay (staying on the latest play if that is where the viewer was) and the box score */
   if (G.live && SPORT.loadGameFresh) {
     const note = h('div', { class: 'cap', style: { margin: '10px 0', fontWeight: 600, color: 'var(--acc)' } }); el.insertBefore(note, host);
@@ -140,6 +151,7 @@ App.pages.game = async function ({ path, q, D, el }) {
         if (key(G2) !== key(G)) {
           const atEnd = view?.last?.(), pos = view?.at?.() ?? 0; view?.stop?.(); G = G2;
           view = gameViewer(host, G, D, atEnd ? Infinity : pos);
+          const nm = matchupBanner(G, D); banner.replaceWith(nm); banner = nm;
           const nb = boxScorePanel(G, D); if (bx && nb) bx.replaceWith(nb); else if (nb) el.append(nb); bx = nb || bx;
         }
         G.live = G2.live; G.sub = G2.sub; stamp();

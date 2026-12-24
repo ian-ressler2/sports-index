@@ -199,7 +199,7 @@ a.gcard:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:var
 .pal{border-radius:20px}
 .tip{border-radius:12px}
 .gsb{border-radius:var(--r)}
-.gtm .sc{font:700 58px/1 var(--f-display)}
+.gtm .sc{font:700 58px/1 var(--f-display);overflow:visible;max-width:none}
 .gtm .nm{font:700 22px var(--f-display);text-transform:uppercase}
 
 /* arrival */
@@ -208,7 +208,8 @@ main#view>*:nth-child(2){animation-delay:.05s}
 main#view>*:nth-child(3){animation-delay:.1s}
 main#view>*:nth-child(n+4){animation-delay:.14s}
 main#view>.hero{animation:none}
-@keyframes rise{from{opacity:0;translate:0 8px}}
+/* movement only, never opacity: a tab that pauses animations must not leave the page invisible */
+@keyframes rise{from{translate:0 8px}}
 footer{margin-top:20px}
 
 @media (max-width:700px){
@@ -230,3 +231,20 @@ footer{margin-top:20px}
 @media (max-width:700px){.rail{grid-auto-columns:82%}}
 /* header tiles: at most four to a row, so eight make two even rows */
 .hdr .tiles{grid-template-columns:repeat(auto-fit,minmax(max(140px,22%),1fr))}
+
+/* game page banner */
+.mu{padding:14px 20px 20px;margin-bottom:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--a1) 36%,transparent),transparent 40%,transparent 60%,color-mix(in srgb,var(--h1) 36%,transparent)),var(--bg2)}
+.mu-top{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:10px;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);text-align:center}
+.mu h1{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;font-size:clamp(20px,3vw,34px);line-height:1}
+.mu-t{display:flex;align-items:center;gap:16px;min-width:0}
+.mu-t.home{flex-direction:row-reverse;text-align:right}
+.mu-t i{flex:none;width:76px;height:76px}.mu-t i img{width:100%;height:100%;object-fit:contain}
+.mu-n{flex:1;min-width:0}
+.mu-s{font-size:clamp(44px,7vw,84px);line-height:.9}
+.mu-t.l .mu-s,.mu-t.l .mu-n{color:var(--fg3)}
+.mu-at{font:600 12px var(--f-mono);color:var(--fg3)}
+@media (max-width:700px){
+  .mu{padding:12px}.mu h1{grid-template-columns:1fr;gap:6px}.mu-at{display:none}
+  .mu-t,.mu-t.home{flex-direction:row;text-align:left;gap:10px}
+  .mu-t i{width:40px;height:40px}.mu-n{font-size:22px}.mu-s{font-size:36px}
+}

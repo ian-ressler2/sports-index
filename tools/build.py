@@ -6,7 +6,7 @@ dist/assets/core.css|js     shared styles and engine
 dist/<sport>/index.html     one site per sport (loads ../assets/core.* and ./sport.js)
 dist/standalone/<sport>.html  the same site as a single self-contained file
 """
-import json, pathlib, sys
+import hashlib, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -50,6 +50,11 @@ def page(title, desc, sport, body_css, head_extra, scripts_html, icon):
 """
 
 
+def stamp(text):
+    """a short content hash for asset addresses, so a browser never pairs a new page with a cached old script"""
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+
+
 def theme_css(meta):
     t = meta.get("theme")
     if not t:
@@ -77,15 +82,15 @@ def build():
         d.mkdir(exist_ok=True)
         if meta.get("static"):
             # a hand-written page that does not use the stats engine; it still gets the shared stylesheet and the theme tokens
-            (d / "index.html").write_text(read(f"sports/{s}/{meta['static']}").replace("<!--THEME-->", theme_css(meta)))
+            (d / "index.html").write_text(read(f"sports/{s}/{meta['static']}").replace("<!--THEME-->", theme_css(meta)).replace("../assets/core.css", f"../assets/core.css?v={stamp(base_css)}"))
             print(f"{s}: static page")
             continue
         sj = sport_js(s)
         (d / "sport.js").write_text(sj)
         theme = theme_css(meta)
         title = f'{meta["name"]} · {meta["short"]} stats'
-        html = page(title, meta["desc"], s, "", f'<link rel="stylesheet" href="../assets/core.css">\n<style>\n{theme}\n</style>',
-                    '<script src="../assets/core.js"></script>\n<script src="sport.js"></script>', icon(meta["accent"]))
+        html = page(title, meta["desc"], s, "", f'<link rel="stylesheet" href="../assets/core.css?v={stamp(base_css)}">\n<style>\n{theme}\n</style>',
+                    f'<script src="../assets/core.js?v={stamp(cj)}"></script>\n<script src="sport.js?v={stamp(sj)}"></script>', icon(meta["accent"]))
         (d / "index.html").write_text(html)
         single = page(title, meta["desc"], s, "", f"<style>\n{base_css}\n{theme}\n</style>", f"<script>\n{cj}\n</script>\n<script>\n{sj}\n</script>", icon(meta["accent"]))
         (DIST / "standalone").mkdir(exist_ok=True)
