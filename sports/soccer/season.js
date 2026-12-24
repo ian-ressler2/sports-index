@@ -17,7 +17,8 @@ const SOC_NOTE_STRENGTH = `<p><b>Strength.</b> Each club’s rating is its avera
   <p><b>Matches.</b> A match is simulated as a goal margin around the two ratings plus home advantage; margins under half a goal are draws (about a quarter of matches). A win is three points, a draw one. Table ties are broken by goal difference (simulated from the margins), then head-to-head record.</p>`;
 if (SOC.id === 'epl') {
   SPORT.season = {
-    ...SOC_BASE, blurb: 'Plays out the rest of the Premier League season thousands of times for title, Europe and relegation odds.',
+    ...SOC_BASE, market: { q: 'English Premier League Winner', re: /^EPL: (\d{4}) Champion$/, year: s => s + 1, prefix: true },
+    blurb: 'Plays out the rest of the Premier League season thousands of times for title, Europe and relegation odds.',
     cols: [['made', 'Top 4', 'Chance to finish in the top four (Champions League places)'], ['top', 'Top 6', 'Chance to finish in the top six'], ['conf', 'Relegated', 'Chance to finish in the bottom three'], ['champ', 'Title', 'Chance to win the league']],
     bracket(X) { const all = X.all(); return { made: all.slice(0, 4), top: all.slice(0, 6), conf: all.slice(-3), champ: all[0] }; },
     note: SOC_NOTE_STRENGTH + `<p><b>Limits.</b> European places are taken as the top four and top six; the exact allocation (cup winners, European winners passing their spot on) is not modeled. Injuries, transfers and fixture congestion are not modeled.</p>`,
@@ -40,7 +41,8 @@ if (SOC.id === 'epl') {
   };
 } else if (SOC.id === 'ucl') {
   SPORT.season = {
-    ...SOC_BASE, blurb: 'Plays out the rest of the league phase thousands of times, then the knockout rounds.', k: 5,
+    ...SOC_BASE, market: { q: 'UEFA Champions League Champion', re: /^UEFA Champions League: (\d{4}) Champion$/, year: s => s + 1, prefix: true },
+    blurb: 'Plays out the rest of the league phase thousands of times, then the knockout rounds.', k: 5,
     cols: [['made', 'Top 24', 'Chance to reach the knockout rounds (top 24)'], ['top', 'Top 8', 'Chance to finish top eight and skip the playoff round'], ['conf', 'Final', 'Chance to reach the final'], ['champ', 'Winner', 'Chance to win the Champions League']],
     bracket(X) {
       const all = X.all(), o = { made: all.slice(0, 24), top: all.slice(0, 8), conf: [], champ: null };

@@ -1,5 +1,6 @@
 /* NBA season simulator rules: 30 teams, top six per conference plus the play-in for seeds 7 and 8, four best-of-seven rounds */
 SPORT.season = {
+  market: { q: 'NBA Champion', re: /^NBA: (\d{4}) Champion$/, year: s => s },
   sigma: 12.5, hfa: 2.4, k: 8, prior: .35, unit: 'points per game', metric: 'wins', dec: 1,
   blurb: 'Plays out the rest of the NBA schedule thousands of times, including the play-in and every playoff round.',
   topLabel: 'Top seed', topDesc: 'Chance to finish with the best record in the conference', finalLabel: 'Finals', madeNote: ' (including the play-in)',

@@ -1,5 +1,6 @@
 /* NHL season simulator rules: 32 teams, three per division plus two wild cards per conference, four best-of-seven rounds */
 SPORT.season = {
+  market: { q: 'Stanley Cup', re: /^NHL: (\d{4}) Champion$/, year: s => s },
   sigma: 2.35, hfa: .16, k: 30, prior: .35, otl: .23, unit: 'goals per game', metric: 'pts', dec: 2,
   blurb: 'Plays out the rest of the NHL schedule thousands of times, then the Stanley Cup bracket.',
   topLabel: 'Top seed', topDesc: 'Chance to finish with the most points in the conference', finalLabel: 'Cup Final',

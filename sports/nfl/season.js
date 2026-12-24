@@ -1,5 +1,6 @@
 /* NFL season simulator rules: 32 teams, four division winners plus three wild cards per conference, single-game playoffs */
 SPORT.season = {
+  market: { q: 'Super Bowl', re: /^Pro Football: (\d{4}) Champion$/, year: s => s + 1 },
   postGames: true,
   sigma: 13.3, hfa: 1.9, k: 8, prior: .3, unit: 'points per game', metric: 'wins', dec: 1,
   blurb: 'Plays out the rest of the NFL schedule thousands of times, then the playoff bracket and the Super Bowl.',

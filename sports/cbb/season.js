@@ -1,5 +1,6 @@
 /* CBB season simulator rules: Division I men, conference tournaments for the automatic bids, 68-team NCAA tournament with a First Four */
 SPORT.season = {
+  market: { q: 'College Basketball National Champion', re: /^(\d{4}) Men.s College Basketball National Champion$/, year: s => s },
   sigma: 11, hfa: 3.2, k: 8, prior: .3, unit: 'points per game', metric: 'wins', dec: 1, noDiv: true,
   blurb: 'Plays out the rest of the Division I schedule thousands of times, then the conference tournaments and the 68-team NCAA tournament.',
   cols: [['made', 'NCAA', 'Chance to make the 68-team NCAA tournament (automatic bid or at-large)'], ['top', 'No. 1 seed', 'Chance to be one of the four top seeds'], ['conf', 'Final Four', 'Chance to reach the Final Four'], ['champ', 'Champion', 'Chance to win the national championship']],

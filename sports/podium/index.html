@@ -289,12 +289,25 @@ async function tennis(){
   return `<div class="pd-bar">${seg([['atp','ATP (men)'],['wta','WTA (women)']],t)}<span class="sp"></span></div>
   <div class="eyebrow">${t.toUpperCase()} singles rankings · top ${Math.min(100,ranks.length)}${(rk.rankings&&rk.rankings[0]&&rk.rankings[0].update)?'':''}</div>
   <div class="pd-card pd-sec"><div class="pd-scroll" style="max-height:520px"><table class="pd-tbl"><tr><th class="rk">#</th><th>Player</th><th class="r">Points</th><th class="r">Move</th></tr>${rows}</table></div></div>
+  <div id="ausopen" data-t="${t}"></div>
   <div class="pd-sec"><h2>Head to head</h2><div class="pd-bar"><select id="h1" class="btn sm" aria-label="First player">${ranks.slice(0,100).map((r,i)=>`<option ${i===0?'selected':''}>${esc((r.athlete||{}).displayName)}</option>`).join('')}</select><span class="dim">vs</span><select id="h2" class="btn sm" aria-label="Second player">${ranks.slice(0,100).map((r,i)=>`<option ${i===1?'selected':''}>${esc((r.athlete||{}).displayName)}</option>`).join('')}</select><select id="h2since" class="btn sm" aria-label="History"><option value="2015">Since 2015</option><option value="2005" selected>Since 2005</option><option value="1990">Since 1990</option><option value="1968">Whole career</option></select><button class="btn sm" id="h2go" data-y="${d.getUTCFullYear()}" data-t="${t}">Compare</button></div><div id="h2out"></div></div>
   <div class="pd-sec"><h2>Singles results</h2><div class="pd-bar"><button class="btn sm" data-o="-1">‹ Previous day</button><span class="mono" style="font-size:12.5px">${day}</span><button class="btn sm" data-o="1">Next day ›</button><button class="btn sm" data-o="0">Today</button></div>
   ${cards?`<div class="pd-res">${cards}</div>`:`<div class="pd-card"><div class="pd-msg">No completed ${t.toUpperCase()} singles matches on ${day}.</div></div>`}</div>
   <p class="pd-foot">Rankings are ESPN's published ${t.toUpperCase()} list. Set scores are shown next to each player, the winner in bold. ESPN carries no serve or return stats in this feed. Click any ranked player for their card and tournament matches.</p>`;
 }
-function tennisbind(){const hg=document.getElementById('h2go');if(hg)hg.onclick=()=>tennisH2H(document.getElementById('h2out'),hg.dataset.t,+hg.dataset.y,document.getElementById('h1').value,document.getElementById('h2').value,+document.getElementById('h2since').value,TIDS[document.getElementById('h1').value]);
+/* Australian Open title prices from Polymarket (a prediction market). Only prices with buyer and seller within 3 cents; any failure leaves the section out. */
+function ausOpen(box){
+  if(!box)return;const who=box.dataset.t==='wta'?'Women':'Men',now=new Date().getFullYear();
+  jget('https://gamma-api.polymarket.com/public-search?limit_per_type=10&events_status=active&q='+encodeURIComponent(who+"'s Australian Open Winner")).then(j=>{
+    const re=new RegExp('^(\\d{4}) '+who+'.s Australian Open Winner$');
+    const ev=(j.events||[]).filter(e=>{const x=re.exec(e.title||'');return x&&+x[1]>=now&&e.active&&!e.closed}).sort((a,b)=>a.title.localeCompare(b.title))[0];
+    if(!ev||!box.isConnected)return;
+    const top=(ev.markets||[]).map(m=>({n:m.groupItemTitle,b:+m.bestBid||0,a:+m.bestAsk,ok:m.active&&!m.closed})).filter(m=>m.ok&&m.n&&!/^(Player|Person) /.test(m.n)&&m.a>0&&m.a-m.b<=.03).map(m=>({n:m.n,p:(m.a+m.b)/2})).sort((a,b)=>b.p-a.p).slice(0,8);
+    if(top.length<4)return;
+    box.innerHTML=`<div class="pd-sec"><h2>${esc(ev.title.slice(0,4))} Australian Open: market prices</h2><div class="pd-card"><table class="pd-tbl"><tr><th>Player</th><th class="r">To win</th></tr>${top.map(m=>`<tr><td>${esc(m.n)}</td><td class="r num">${m.p<.1?(m.p*100).toFixed(1):Math.round(m.p*100)}%</td></tr>`).join('')}</table></div><p class="pd-foot" style="margin-top:8px">What traders are paying on <a href="https://polymarket.com/event/${encodeURIComponent(ev.slug)}" target="_blank" rel="noopener">Polymarket</a> right now. Not a forecast from this site and not betting advice.</p></div>`;
+  }).catch(()=>{});
+}
+function tennisbind(){ausOpen(document.getElementById('ausopen'));const hg=document.getElementById('h2go');if(hg)hg.onclick=()=>tennisH2H(document.getElementById('h2out'),hg.dataset.t,+hg.dataset.y,document.getElementById('h1').value,document.getElementById('h2').value,+document.getElementById('h2since').value,TIDS[document.getElementById('h1').value]);
   document.querySelectorAll('.pd-bar > .seg')[0]?.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tennis.tour=b.dataset.k;S.tennis.off=0;render()});
   document.querySelectorAll('.pd-sec [data-o]').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;S.tennis.off=o===0?0:S.tennis.off+o;render()});
 }

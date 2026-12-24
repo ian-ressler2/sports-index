@@ -14,13 +14,14 @@ KEEP = 400  # most daily records kept per sport
 READ = """() => {
   const rows = [...document.querySelectorAll('table.odds tbody tr')];
   if (!rows.length) return null;
-  const head = [...document.querySelector('table.odds thead tr').children].map(x => x.innerText.trim());
+  /* the Market column is another site's price, not one of the simulator's odds */
+  const head = [...document.querySelector('table.odds thead tr').children].filter(x => !x.classList.contains('mk')).map(x => x.innerText.trim());
   const first = head.findIndex(x => /^(Playoffs?|NCAA|Playoff)$/i.test(x));
   const cols = head.slice(first >= 0 ? first : 4);
   const teams = {};
   for (const r of rows) {
     const m = /team\\/(\\d+)/.exec(r.getAttribute('onclick') || ''); if (!m) continue;
-    const cells = [...r.children].slice(head.length - cols.length);
+    const cells = [...r.children].filter(x => !x.classList.contains('mk')).slice(head.length - cols.length);
     teams[m[1]] = cells.map(c => { const i = c.querySelector('i'); return i ? Math.round(parseFloat(i.style.width) * 10) : 0; });
   }
   return { cols, teams, season: String(App.season), done: /season is complete|season is over|regular season is over|from the final|real seeds/i.test(document.body.innerText) };

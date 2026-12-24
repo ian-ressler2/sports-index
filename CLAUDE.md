@@ -17,6 +17,7 @@ Vanilla-JS, no-framework static SPAs for sports stats. Live: https://ian-ressler
 - `sports/_espn/` (`espn.js`, `pack.js`): shared ESPN adapter. epl, mls and ucl share `sports/soccer/`. MLB uses statsapi.mlb.com.
 - `landing/`: sport picker. `tools/build.py` writes `dist/`, including `dist/standalone/<sport>.html`.
 - Odds simulator: `core/js/season.js` (`seasonSimulate`), driven by each sport's `SPORT.season`.
+- Market column on the odds page (and Australian Open prices in `podium`): `core/js/market.js`, Polymarket public data, set per sport by `season.market` (event title regex). A renamed event or a team-name mismatch hides it silently; aliases are `MKT_ALIAS`.
 - Game page: `core/js/game.js`. Feed-outage banner: `FEED` in `core/js/util.js` (403/429/5xx/network, not 404).
 
 ## Build and test

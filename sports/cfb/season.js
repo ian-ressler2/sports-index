@@ -1,5 +1,6 @@
 /* CFB season simulator rules: about 135 FBS teams, 12-team playoff (four Power 4 champions, the best Group of 6 team, at-large), straight seeding, top four get byes */
 SPORT.season = {
+  market: { q: 'College Football Champion', re: /^NCAA Football: (\d{4}) National Champion$/, year: s => s + 1 },
   sigma: 16.5, hfa: 2.6, k: 5, prior: .3, unit: 'points per game', metric: 'wins', dec: 1,
   blurb: 'Plays out the rest of the FBS schedule thousands of times, then picks the 12-team College Football Playoff and plays the bracket.',
   topLabel: 'First-round bye', topDesc: 'Chance to be one of the four top-ranked teams and skip the first round', finalLabel: 'National title game',
