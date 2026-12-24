@@ -22,3 +22,15 @@ process.exitCode = bad ? 1 : 0;
   console.log(ok ? 'cfb targets OK' : 'FAIL cfb targets ' + JSON.stringify(r));
   if (!ok) process.exitCode = 1;
 })();
+
+// NFL team totals: own and opponent categories sit side by side under one set of headings.
+{
+  const m3 = src.match(/function espnCats[\s\S]*?\n\}\n/);
+  const cats = new Function(m3[0] + '; return espnCats;')();
+  const head = [{ name: 'passing', names: ['passingYards'] }, { name: 'rushing', names: ['rushingYards'] }];
+  const row = [['passing', 3550], ['passing', 3000], ['rushing', 1746], ['rushing', 1500]].map(([name, v]) => ({ name, values: [v] }));
+  const t = cats(head, row);
+  const ok = t.passing.passingYards === 3550 && t.rushing.rushingYards === 1746 && t['rushing#2'].rushingYards === 1500;
+  console.log(ok ? 'nfl team categories OK' : 'FAIL nfl team categories ' + JSON.stringify(t));
+  if (!ok) process.exitCode = 1;
+}

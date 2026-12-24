@@ -13,7 +13,8 @@ function espnCats(headCats, rowCats) {
   const named = {}; for (const c of headCats || []) if (c.names?.length && !named[c.name]) named[c.name] = c.names;
   const out = {}, seen = {};
   (rowCats || []).forEach((c, i) => {
-    const ns = headCats?.[i]?.names?.length ? headCats[i].names : (named[c.name] || []);
+    /* by position only when the names agree: the NFL feed lists each category twice (own, then opponents), so positions drift */
+    const ns = headCats?.[i]?.name === c.name && headCats[i].names?.length ? headCats[i].names : (named[c.name] || []);
     const n = seen[c.name] = (seen[c.name] || 0) + 1, key = n > 1 ? `${c.name}#${n}` : c.name, o = out[key] || (out[key] = {});
     (c.values || []).forEach((v, k) => { if (ns[k] != null && (o[ns[k]] == null || v != null)) o[ns[k]] = v; });
   });

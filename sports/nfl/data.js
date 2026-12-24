@@ -38,7 +38,7 @@ async function loadSeason(season, prog = () => { }) {
   const T = { ath: [true, () => espnAthletes(season)], team: [true, () => espnTeamStats(season)], stand: [true, () => espnStandings(season)] };
   const names = Object.keys(T), res = {}; let done = 0;
   await Promise.all(names.map(async n => {
-    try { res[n] = await cached(`${season}:${n}`, ttl, T[n][1]); } catch (e) { res[n] = null; res[n + '_err'] = e; }
+    try { res[n] = await cached(`${season}:${n}:v2`, ttl, T[n][1]); } catch (e) { res[n] = null; res[n + '_err'] = e; }
     prog(++done / names.length, n);
   }));
   for (const n of names) if (T[n][0] && !res[n]) throw new Error(`Could not load ${n} from ESPN (${res[n + '_err']?.message || 'network'}).`);
