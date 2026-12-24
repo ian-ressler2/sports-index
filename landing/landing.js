@@ -14,13 +14,50 @@ art.podium='<svg viewBox="0 0 240 72" fill="none" stroke="currentColor" stroke-w
 for(const k in SPORTS_META)if(!ACC[k])ACC[k]=[SPORTS_META[k].light||SPORTS_META[k].accent,SPORTS_META[k].accent];
 function paint(){const d=dark()?1:0;for(const k in ACC)document.documentElement.style.setProperty('--c-'+k,ACC[k][d]);}
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
-const cards=Object.entries(SPORTS_META).map(([k,m])=>`<a class="lp-card" href="${k}/" style="--c:var(--c-${k})"><span class="lg">${m.short}</span><h2>${m.name}</h2><p>${m.desc}</p>${art[k]||''}<span class="go">Open ${m.short} →</span></a>`).join('');
+const cards=Object.entries(SPORTS_META).map(([k,m])=>`<a class="lp-card" href="${k}/" style="--c:var(--c-${k})"><span class="row1"><span class="lg">${m.short}</span><span class="badge" data-b="${k}"></span></span><h2>${m.name}</h2><p>${m.desc}</p>${art[k]||''}<span class="go">Open ${m.short} →</span></a>`).join('');
 document.body.appendChild(el(`<div class="lp">
 <div class="lp-top"><div class="lp-brand">Sports<b>Index</b></div><button class="lp-theme" id="lpt" aria-label="Toggle theme">Theme</button></div>
 <section class="lp-hero"><div class="eyebrow">${Object.keys(SPORTS_META).length} sites · one set of tools</div><h1>Every stat, <em>ranked</em> against the field.</h1><p>Pick a sport. Each site has the same toolkit: sortable leaderboards with percentile shading, a stat lab for building your own metrics, side-by-side compare, and charts drawn from public tracking data.</p></section>
+<section class="lp-live" id="lplive" hidden><div class="lp-th"><span class="eyebrow">Today across the board</span><span class="cap" id="lpcount"></span></div><div class="lp-rail" id="lprail"></div></section>
 <div class="lp-grid">${cards}</div>
 <div class="lp-feat"><div><h3>Percentiles everywhere</h3><p>Every number is shaded against qualified players, flipped where lower is better.</p></div><div><h3>Build your own stat</h3><p>Combine columns into a formula, filter the field, and plot anything against anything.</p></div><div><h3>Compare</h3><p>Two players or two teams on a tale of the tape and a percentile radar.</p></div><div><h3>Runs in your browser</h3><p>No account and no server. Data loads live from public stats feeds and is cached locally.</p></div></div>
 <p class="lp-foot">Not affiliated with or endorsed by any league, conference or club. Statistics come from public feeds (MLB Stats API, Baseball Savant, ESPN). <a href="https://github.com/ian-ressler2/sports-index" rel="noopener">Open source on GitHub</a>.</p></div>`));
+/* today's games across every league, straight from the same public feeds the sites read. A feed that fails just leaves its sport out. */
+const LG={mlb:null,nhl:'hockey/nhl',nba:'basketball/nba',wnba:'basketball/wnba',nfl:'football/nfl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football',epl:'soccer/eng.1',mls:'soccer/usa.1',ucl:'soccer/uefa.champions'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date(),p2=n=>String(n).padStart(2,'0'),ymd=`${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}`;
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const json=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status));
+async function scores(k){
+  if(k==='mlb'){const j=await json(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=${ymd.slice(0,4)}-${ymd.slice(4,6)}-${ymd.slice(6)}&hydrate=team,linescore`);
+    return (j.dates||[]).flatMap(d=>d.games).map(g=>{const s=g.status.abstractGameCode==='F'?'post':g.status.abstractGameCode==='L'?'in':'pre';const tm=w=>{const t=g.teams[w];return{name:t.team.teamName||t.team.name,logo:`https://www.mlbstatic.com/team-logos/${t.team.id}.svg`,score:t.score}};return{k,id:g.gamePk,state:s,t:g.gameDate,status:g.status.detailedState,away:tm('away'),home:tm('home')}});}
+  if(!LG[k])return[];
+  const j=await json(`https://site.web.api.espn.com/apis/site/v2/sports/${LG[k]}/scoreboard?dates=${ymd}&limit=100`);
+  return (j.events||[]).map(e=>{const c=e.competitions?.[0];if(!c)return null;const tm=w=>{const x=c.competitors.find(z=>z.homeAway===w);return x&&{name:x.team.shortDisplayName||x.team.displayName,logo:x.team.logo||'',score:+x.score}};const away=tm('away'),home=tm('home');return away&&home&&{k,id:e.id,state:c.status.type.state,t:e.date,status:c.status.type.shortDetail,away,home}}).filter(Boolean);
+}
+function gameHTML(g){
+  const m=SPORTS_META[g.k],live=g.state==='in';
+  const row=(t,o)=>`<div class="r${g.state==='post'&&t.score<o.score?' l':''}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<i></i>'}<span>${esc(t.name)}</span><b>${g.state==='pre'?'':esc(t.score)}</b></div>`;
+  return `<a class="lp-game${live?' live':''}" style="--c:var(--c-${g.k})" href="${g.k}/#/${g.state==='pre'?'today':'game/'+encodeURIComponent(g.id)}"><div class="st"><em>${m.short}</em>${live?'<span class="dot"></span>':''}<span>${esc(g.state==='pre'?clock(g.t):g.status)}</span></div>${row(g.away,g.home)}${row(g.home,g.away)}</a>`;
+}
+const found={};
+function drawScores(){
+  const lists=Object.values(found),all=lists.flat();if(!all.length)return;
+  const order={in:0,pre:1,post:2};
+  /* take turns between the leagues so one busy slate does not crowd out the rest */
+  const queues=lists.map(l=>l.slice().sort((a,b)=>order[a.state]-order[b.state]||String(a.t).localeCompare(String(b.t))));
+  const picked=[];for(let i=0;picked.length<18&&queues.some(q=>q[i]);i++)for(const q of queues)if(q[i]&&picked.length<18)picked.push(q[i]);
+  picked.sort((a,b)=>order[a.state]-order[b.state]||String(a.t).localeCompare(String(b.t)));
+  const live=all.filter(g=>g.state==='in').length;
+  document.getElementById('lplive').hidden=false;
+  document.getElementById('lpcount').textContent=`${all.length} games${live?` · ${live} live now`:''}`;
+  document.getElementById('lprail').innerHTML=picked.map(gameHTML).join('');
+}
+Object.keys(SPORTS_META).forEach(k=>scores(k).then(gs=>{
+  if(!gs.length)return;found[k]=gs;const live=gs.filter(g=>g.state==='in').length,b=document.querySelector(`[data-b="${k}"]`);
+  if(b){b.textContent=live?`${live} live`:`${gs.length} today`;b.classList.toggle('live',!!live)}
+  drawScores();
+}).catch(()=>{}));
 paint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
 document.getElementById('lpt').onclick=()=>{const r=document.documentElement;r.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('dm:theme',JSON.stringify(r.dataset.theme))}catch(e){}paint()};
 try{const t=JSON.parse(localStorage.getItem('dm:theme')||'null');if(t)document.documentElement.dataset.theme=t;paint()}catch(e){}

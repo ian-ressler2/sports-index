@@ -23,3 +23,30 @@
 .lp-feat p{margin:0;color:var(--fg2);font-size:13px}
 .lp-foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--fg3);font-size:12px;max-width:80ch}
 .lp-foot a{color:var(--fg2);text-decoration:underline;text-underline-offset:2px}.lp-foot a:hover{color:var(--fg)}
+
+/* live strip and the larger sport cards */
+.lp-hero{padding-block:clamp(32px,6vw,68px) 26px}
+.lp-hero h1{font-size:clamp(48px,7.6vw,96px);line-height:.9;letter-spacing:0;max-width:19ch}
+.lp-brand{font:700 24px var(--f-display);letter-spacing:.02em}
+.lp-live{margin-bottom:22px}
+.lp-th{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.lp-rail{display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.lp-game{scroll-snap-align:start;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);box-shadow:var(--shadow);transition:transform .16s,border-color .16s}
+.lp-game:hover{transform:translateY(-2px);border-color:var(--c)}
+.lp-game.live{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.lp-game .st{display:flex;align-items:center;gap:7px;margin-bottom:6px;font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);white-space:nowrap;overflow:hidden}
+.lp-game .st em{font-style:normal;color:var(--c)}
+.lp-game .r{display:flex;align-items:center;gap:9px;padding:3px 0}
+.lp-game .r img,.lp-game .r i{width:24px;height:24px;object-fit:contain;flex:none}
+.lp-game .r span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:550}
+.lp-game .r b{font:700 22px/1 var(--f-display)}
+.lp-game .r.l{opacity:.55}
+.lp-card{border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 var(--edge);background:linear-gradient(155deg,color-mix(in srgb,var(--c) 17%,var(--bg2)),var(--bg2) 52%)}
+.lp-card::before{display:none}
+.lp-card:hover,.lp-card:focus-visible{box-shadow:var(--lift)}
+.lp-card .row1{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
+.lp-card .badge:empty{display:none}
+.lp-card .badge{padding:2px 9px;border-radius:99px;background:var(--bg4);font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.lp-card .badge.live{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.lp-card h2{font:700 36px/.95 var(--f-display);text-transform:uppercase;letter-spacing:0}
+.lp-card svg{color:color-mix(in srgb,var(--c) 75%,var(--fg))}
