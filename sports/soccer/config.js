@@ -39,7 +39,8 @@ Object.assign(SPORT, {
   footer: `Not affiliated with or endorsed by ${SOC.label} or any club. Statistics and match commentary come from ESPN’s public feeds.<br>Club logos are loaded from ESPN’s image host.`,
   sourceNote: `Sources: ESPN's ${SOC.label} table, club season totals and club rosters; match pages use ESPN's minute-by-minute commentary, whose shots carry pitch positions. Per-game rates divide ESPN's totals by matches played. Player lines come from each club's roster feed: appearances, starts, goals, assists, shots, fouls, cards and saves. ESPN's roster feed has no minutes, so player rates are per appearance, and percentiles compare players with at least 35% of a club's matches. xG is ESPN's own model and is a club figure only.`,
   searchHint: `Type a player or club. Try ${SOC.ex}.`,
-  headshot: id => `https://a.espncdn.com/i/headshots/soccer/players/full/${id}.png`,
+  /* ESPN has a photo for few footballers and its roster feed says which: ask only for those, and show initials for the rest */
+  headshot: id => App.D?.players.get(+id)?.hs ? `https://a.espncdn.com/i/headshots/soccer/players/full/${id}.png` : '',
   teamLogo: id => App.D?.teams.get(+id)?.logo || '',
   teamColor: id => App.D?.teams.get(+id)?.color || socColor(id),
   playerTag: p => SOC_POS[p.pos] || 'Player',

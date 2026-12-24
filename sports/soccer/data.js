@@ -30,7 +30,7 @@ async function socRoster(season, id) {
     const cats = a.statistics?.splits?.categories; if (!cats) continue;
     const v = {}; for (const c of cats) { const o = v[c.name] = {}; for (const s of c.stats || []) o[s.name] = s.value; }
     if (!(v.general?.appearances > 0)) continue;
-    out.push({ id: +a.id, name: a.displayName || a.fullName, tid: +id, pos: a.position?.abbreviation || '', age: a.age, jersey: a.jersey || '', h: a.displayHeight || '', nat: a.citizenship || '', v });
+    out.push({ id: +a.id, name: a.displayName || a.fullName, tid: +id, pos: a.position?.abbreviation || '', age: a.age, jersey: a.jersey || '', hs: a.headshot ? 1 : 0, h: a.displayHeight || '', nat: a.citizenship || '', v });
   }
   return out;
 }
@@ -42,7 +42,7 @@ async function socPlayers(season, ids) {
 function socPlayerRow(r) {
   const g = r.v.general || {}, o = r.v.offensive || {}, k = r.v.goalKeeping || {};
   const app = g.appearances, subs = g.subIns || 0, st = app - subs, goals = o.totalGoals || 0, ast = o.goalAssists || 0, sh = o.totalShots, sot = o.shotsOnTarget;
-  const row = { id: r.id, name: r.name, tid: r.tid, pos: r.pos, age: r.age, jersey: r.jersey, h: r.h, nat: r.nat, nt: 1, app, st, sub: subs };
+  const row = { id: r.id, name: r.name, tid: r.tid, pos: r.pos, age: r.age, jersey: r.jersey, hs: r.hs, h: r.h, nat: r.nat, nt: 1, app, st, sub: subs };
   if (r.pos === 'G') {
     Object.assign(row, { sv: k.saves, sf: faced(k), gc: k.goalsConceded, svp: pctOf(k.saves, faced(k)), svpa: safeDiv(k.saves, app), sfpa: safeDiv(faced(k), app), gcpa: safeDiv(k.goalsConceded, app), yc: g.yellowCards || 0, rc: g.redCards || 0 });
     return row;
@@ -104,7 +104,7 @@ async function loadSeason(season, prog = () => { }) {
 
   /* players: every club's roster totals; a failure leaves the club pages working */
   let raw = [];
-  try { raw = await cached(`${season}:pl`, ttl, () => socPlayers(season, stand.map(r => r.id))); } catch (e) { D.warn.push('Player stats did not load; only club pages are available.'); }
+  try { raw = await cached(`${season}:pl2`, ttl, () => socPlayers(season, stand.map(r => r.id))); } catch (e) { D.warn.push('Player stats did not load; only club pages are available.'); }
   const pl = new Map(), gk = new Map();
   for (const r of raw) { if (!D.teams.has(r.tid)) continue; const m = socPlayerRow(r); (r.pos === 'G' ? gk : pl).set(m.id, m); }
   D.pl = pl; D.plList = [...pl.values()]; D.gk = gk; D.gkList = [...gk.values()];
