@@ -19,7 +19,7 @@ function espnCats(headCats, rowCats) {
   });
   return out;
 }
-const espnLogo = t => { const l = (t.logos || []).find(x => (x.rel || []).includes('default')) || (t.logos || [])[0]; return l ? l.href : ''; };
+const espnLogo = t => { const l = (t.logos || []).find(x => (x.rel || []).includes('default')) || (t.logos || [])[0]; return l ? l.href : t.logo || ''; }; /* scoreboards send a single logo string instead of the list */
 
 /* every athlete with season totals, paged 1000 at a time. Returns { rows:[{id,name,pos,tid,abbr,age,v}], teams: Map } */
 async function espnAthletes(season, type = 2) {
