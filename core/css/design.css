@@ -89,7 +89,8 @@ h2{font-size:17px;letter-spacing:-.015em}
 .seg button.on{box-shadow:var(--shadow),0 0 0 1px var(--line2)}
 
 /* tables */
-.dt th,.lb thead th{text-transform:uppercase;letter-spacing:.06em}
+/* not the odds tables: the snapshot job and its test read those headings back as written */
+.dt:not(.odds) th,.lb thead th{text-transform:uppercase;letter-spacing:.06em}
 .dt th{font-size:10.5px;padding-block:11px}
 .dt td{padding-block:10px}
 .dt tbody tr:hover td{background:var(--accbg)}
@@ -248,3 +249,5 @@ footer{margin-top:20px}
   .mu-t,.mu-t.home{flex-direction:row;text-align:left;gap:10px}
   .mu-t i{width:40px;height:40px}.mu-n{font-size:22px}.mu-s{font-size:36px}
 }
+/* a long row of group buttons scrolls inside itself instead of widening the page on a phone */
+.pagehead>*,.pagehead .row,.pagehead .seg{min-width:0;max-width:100%}

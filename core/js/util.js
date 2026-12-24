@@ -38,6 +38,7 @@ function fmt(v, f) {
   if (v == null || typeof v !== 'number' || !isFinite(v)) return '–';
   switch (f) {
     case 'int': return Math.round(v).toLocaleString('en-US');
+    case 'f0': return v.toFixed(0);
     case 'f1': return v.toFixed(1);
     case 'f2': return v.toFixed(2);
     case 'f3': return noLead(v.toFixed(3));
