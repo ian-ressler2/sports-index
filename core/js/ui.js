@@ -19,7 +19,15 @@ const navTo = (path, q) => { location.hash = href(path, q); };
 
 /* ---- shared widgets ---- */
 const avatar = (id, name, size = 34, sq = false) => `<span class="av${sq ? ' sq' : ''}" style="width:${size}px;height:${size}px;font-size:${Math.max(9, size / 3.2)}px">${esc(initials(name || '?'))}<img loading="lazy" alt="" src="${SPORT.headshot(id)}" onerror="this.remove()" style="position:absolute;inset:0"></span>`;
-const tbadge = (D, tid, size = 22) => { const t = D.teams.get(tid); const c = tcol(tid); return `<span class="tb" style="width:${size}px;height:${size}px;background:${c};font-size:${Math.round(size * .36)}px" title="${esc(t?.name || '')}">${esc(t?.abbr || '?')}${SPORT.teamLogo ? `<img alt="" loading="lazy" src="${SPORT.teamLogo(tid)}" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--bg2);border-radius:inherit;padding:12%">` : ''}</span>`; };
+/* ESPN and MLB both publish a second logo drawn for dark backgrounds; use it in the dark theme and fall back to the normal one */
+const darkLogo = u => /espncdn\.com\/i\/teamlogos\/\w+\/500\//.test(u) ? u.replace('/500/', '/500-dark/') : /mlbstatic\.com\/team-logos\/\d+\.svg$/.test(u) ? u.replace('team-logos/', 'team-logos/team-cap-on-dark/') : u;
+function logoImg(u, attrs = '') { if (!u) return ''; const d = isDark() ? darkLogo(u) : u; return `<img alt="" loading="lazy" src="${esc(d)}"${d !== u ? ` data-f="${esc(u)}"` : ''} onload="this.parentNode.classList.add('ok')" onerror="if(this.dataset.f){this.src=this.dataset.f;delete this.dataset.f}else this.remove()" ${attrs}>`; }
+/* a team colour for tints and accents: a near-black primary would vanish, so fall back to the alternate, then the site accent */
+function teamHue(D, tid) {
+  const t = D?.teams.get(tid), lum = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return -1; const n = parseInt(m[1], 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+  return [t && tcol(tid), t?.alt].find(c => { const l = lum(c); return l > .16 && l < .88; }) || 'var(--acc)';
+}
+const tbadge = (D, tid, size = 22) => { const t = D.teams.get(tid); const c = tcol(tid); return `<span class="tb" style="width:${size}px;height:${size}px;background:${c};font-size:${Math.round(size * .36)}px" title="${esc(t?.name || '')}">${esc(t?.abbr || '?')}${SPORT.teamLogo ? logoImg(SPORT.teamLogo(tid), 'style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--bg2);border-radius:inherit;padding:8%"') : ''}</span>`; };
 const pLink = (id) => href('/player/' + id);
 const tLink = (id) => href('/team/' + id);
 function segControl(opts, cur, onPick, cls = '') {
@@ -109,7 +117,8 @@ function buildShell() {
   const prim = SPORT.navPrimary || ['stats', 'games', 'odds', 'teams'], hasMore = SPORT.nav.some(([k]) => !prim.includes(k));
   const tabbar = SPORT.nav.filter(([k]) => prim.includes(k)).map(([k, l]) => `<a href="${href('/' + k)}" data-nav="${k}">${ti(k)}<span>${l}</span></a>`).join('') + (hasMore ? `<button type="button" id="morebtn" aria-haspopup="dialog" aria-expanded="false">${ti('more')}<span>More</span></button>` : '');
   const moreLinks = SPORT.nav.filter(([k]) => !prim.includes(k)).map(([k, l]) => `<a href="${href('/' + k)}" data-nav="${k}">${ti(k)}<span>${l}</span></a>`).join('');
-  document.body.innerHTML = `<header class="top"><div class="wrap">
+  const sports = SPORT.siblings.map(([id, nm]) => `<a href="../${id}/"${id === SPORT.id ? ' class="on" aria-current="true"' : ''}>${nm}</a>`).join('');
+  document.body.innerHTML = `<header class="top"><nav class="sports" aria-label="Sports"><div class="wrap"><a class="all" href="../">ALL</a>${sports}<a href="../podium/">F1 · GOLF · TENNIS</a></div></nav><div class="wrap bar">
     <a class="brand" href="#/">${LOGO}<span>${esc(SPORT.first)}</span><b>${esc(SPORT.word)}</b></a>
     <select class="sel sportsel" id="sportsel" aria-label="Switch sport">${SPORT.siblings.map(([id, nm]) => `<option value="${id}"${id === SPORT.id ? ' selected' : ''}>${nm}</option>`).join('')}</select>
     <nav class="nav">${links()}</nav><span class="sp"></span>

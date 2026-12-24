@@ -26,7 +26,7 @@ App.pages.player = async function ({ path, q, D, el }) {
   const TABS = P.tabs, tab = TABS.some(t => t[0] === q.tab) ? q.tab : 'overview';
   const go = patch => { const nq = { ...q, ...patch }; if (nq.tab === 'overview') delete nq.tab; navTo('/player/' + id, nq); };
   const tiles = P.tiles[role].map(k => tileHTML(D, role, r, k)).join('');
-  const header = h('div', { class: 'panel', style: { overflow: 'hidden' } },
+  const header = h('div', { class: 'panel hdr', style: { '--tm': teamHue(D, r.tid) } }, team && SPORT.teamLogo ? h('span', { html: logoImg(SPORT.teamLogo(team.id), 'class="mark" aria-hidden="true"') }) : null,
     h('div', { class: 'phead' }, h('div', { html: avatar(id, name, 92, true) }), h('div', { class: 'grow' },
       h('div', { class: 'eyebrow' }, `${P.roleName[role]} · ${seasonLabel(D)}`), h('h1', { style: { marginTop: '6px' } }, name),
       h('div', { class: 'meta' }, h('span', { html: team ? `<span class="row" style="gap:7px;flex-wrap:nowrap">${tbadge(D, team.id, 22)}<a href="${tLink(team.id)}" style="font-weight:550">${esc(team.name)}</a></span>` : '' }), h('span', { class: 'pill' }, P.roleLine(role, r)),

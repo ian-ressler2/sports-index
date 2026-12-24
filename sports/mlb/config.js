@@ -20,6 +20,7 @@ Object.assign(SPORT, {
   footer: 'Not affiliated with or endorsed by Major League Baseball or any club. Built on MLB Stats API and Baseball Savant Statcast data.<br>Charts are drawn from public tracking data. Player photos are loaded from MLB’s image host.',
   sourceNote: 'Sources: MLB Stats API (box score stats, WAR, wRC+, FIP) · Baseball Savant Statcast (expected stats, exit velocity, bat tracking, plate discipline, sprint speed, outs above average). Shading: percentile among qualified players (red high, blue low; flipped where lower is better, none for style stats).',
   searchHint: 'Type a name. Try “Judge”, “Skenes” or “Dodgers”.',
+  teamLogo: id => `https://www.mlbstatic.com/team-logos/${id}.svg`,
   headshot: id => `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_160,q_auto:best/v1/people/${id}/headshot/67/current`,
   playerTag: p => p.bat && p.pit ? 'Bat · Pitch' : p.pit ? 'Pitcher' : 'Batter',
   teamFilters: [['AL', 'American League'], ['NL', 'National League']],

@@ -11,7 +11,7 @@ import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 CORE_JS = "sport util charts data ui stats home player team lab compare extras today game season main".split()
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap">'
 
 SPORTS = json.loads((ROOT / "sports" / "sports.json").read_text())
 
@@ -68,7 +68,7 @@ def icon(color):
 def build():
     DIST.mkdir(exist_ok=True)
     (DIST / "assets").mkdir(exist_ok=True)
-    base_css = read("core/css/base.css")
+    base_css = read("core/css/base.css") + read("core/css/design.css")
     (DIST / "assets" / "core.css").write_text(base_css)
     cj = core_js()
     (DIST / "assets" / "core.js").write_text(cj)

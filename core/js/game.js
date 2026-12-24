@@ -118,9 +118,8 @@ App.pages.games = async function ({ q, D, el }) {
   bar.insertBefore(tsel, bar.lastChild);
   const list = games.filter(g => !team || g.home.id === team || g.away.id === team).sort((a, b) => b.t.localeCompare(a.t));
   const byDay = new Map(); for (const g of list) { const k = g.day; (byDay.get(k) || byDay.set(k, []).get(k)).push(g); }
-  const card = g => { const wa = g.final && g.away.score > g.home.score, wh = g.final && g.home.score > g.away.score; const row = (t, w) => `<div class="r${w ? ' w' : ''}">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<span class="nm">${esc(t.name || t.abbr)}</span><b>${isFinite(t.score) ? t.score : ''}</b></div>`;
-    return `<a class="gcard" href="${href('/game/' + g.id)}">${row(g.away, wa)}${row(g.home, wh)}<div class="cap">${esc(g.status || '')}</div></a>`; };
-  mount(out, [...byDay].map(([d, gs]) => h('div', { class: 'stack', style: { marginBottom: '16px' } }, h('div', { class: 'cap', style: { fontWeight: 600 } }, new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), h('div', { class: 'gcards', html: gs.map(card).join('') }))));
+  const card = g => gameCard(g, { link: href('/game/' + g.id), status: g.status || '' });
+  mount(out, [...byDay].map(([d, gs]) => h('div', { class: 'stack', style: { marginBottom: '16px' } }, h('div', { class: 'daysep' }, new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), h('div', { class: 'gcards', html: gs.map(card).join('') }))));
 };
 
 /* ---------- one real game ---------- */

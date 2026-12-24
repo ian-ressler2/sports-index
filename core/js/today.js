@@ -1,6 +1,23 @@
 /* today.js: the daily page. One day's games, standout performances, storylines and highlight clips.
    Needs SPORT.today(ymd) -> games[]; see sports/_espn/pack.js and sports/mlb/game.js for the shape. */
 
+/* one score card, shared by the home rail, Today and the games list. status is the line above the teams; tail is trusted HTML under them */
+function gameCard(g, { link = '', status = '', tail = '' } = {}) {
+  const live = g.state === 'in', over = g.state === 'post' || (g.state == null && g.final);
+  const wa = over && g.away.score > g.home.score, wh = over && g.home.score > g.away.score;
+  const row = (t, won, lost) => `<div class="r${won ? ' w' : lost ? ' l' : ''}"><i>${logoImg(t.logo)}</i><span class="nm">${t.rank ? `<small>${t.rank}</small> ` : ''}${esc(t.name || t.abbr)}${t.rec ? `<small>${esc(t.rec)}</small>` : ''}</span><b>${g.state !== 'pre' && t.score != null && isFinite(t.score) ? t.score : ''}</b></div>`;
+  const tag = link ? 'a' : 'div';
+  return `<${tag} class="gcard${live ? ' live' : ''}"${link ? ` href="${link}"` : ''}><div class="st">${live ? '<span class="dot"></span>' : ''}${esc(status)}</div>${row(g.away, wa, wh)}${row(g.home, wh, wa)}${tail}</${tag}>`;
+}
+/* today's games: a card links to its replay once it has started, and to the simulator before that */
+function todayCard(g) {
+  const status = g.state === 'pre' ? clockOf(g.t) : g.state === 'in' ? 'Live · ' + g.status : g.status || 'Final';
+  const ln = g.state === 'pre' && g.line ? `<div class="cap" title="${esc(g.line.prov || 'Betting line')}">Line ${esc(g.line.txt || '')}${g.line.ou != null ? ` · O/U ${g.line.ou}` : ''}${g.line.hp != null ? ` · market ${esc(g.home.abbr)} ${Math.round(g.line.hp * 100)}%` : ''}</div>` : '';
+  const tail = ln + (g.extra?.length ? `<div class="cap">${esc(g.extra.join(' · '))}</div>` : '') + (g.state === 'pre' && SPORT.sim ? '<div class="cap dim">Open to simulate this matchup</div>' : '');
+  const link = g.state !== 'pre' ? href('/game/' + g.id) : SPORT.sim ? href('/sim', { h: g.home.id, a: g.away.id }) : '';
+  return gameCard(g, { link, status: status + (g.note ? ' · ' + g.note : ''), tail });
+}
+
 const longDay = d => d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const clockOf = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 const streakNum = s => { const m = /^([WL])(\d+)$/.exec(s || ''); return m ? { w: m[1] === 'W', n: +m[2] } : null; };
@@ -60,17 +77,8 @@ App.pages.today = async function ({ q, D, el }) {
   }
   const order = { in: 0, pre: 1, post: 2 };
   const sorted = games.slice().sort((a, b) => order[a.state] - order[b.state] || a.t.localeCompare(b.t));
-  const card = g => {
-    const done = g.state !== 'pre', wa = g.state === 'post' && g.away.score > g.home.score, wh = g.state === 'post' && g.home.score > g.away.score;
-    const row = (t, w) => `<div class="r${w ? ' w' : ''}">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<span class="nm">${t.rank ? `<small class="dim">${t.rank}</small> ` : ''}${esc(t.name || t.abbr)}${t.rec ? ` <small class="dim">${esc(t.rec)}</small>` : ''}</span><b>${done && t.score != null ? t.score : ''}</b></div>`;
-    const status = g.state === 'pre' ? clockOf(g.t) : g.state === 'in' ? 'LIVE · ' + g.status : g.status || 'Final';
-    const ln = g.state === 'pre' && g.line ? `<div class="cap" title="${esc(g.line.prov || 'Betting line')}">Line ${esc(g.line.txt || '')}${g.line.ou != null ? ` · O/U ${g.line.ou}` : ''}${g.line.hp != null ? ` · market ${esc(g.home.abbr)} ${Math.round(g.line.hp * 100)}%` : ''}</div>` : '';
-    const tail = ln + (g.extra?.length ? `<div class="cap">${esc(g.extra.join(' · '))}</div>` : '');
-    const live = g.state !== 'pre', link = !live ? (SPORT.sim ? href('/sim', { h: g.home.id, a: g.away.id }) : '') : href('/game/' + g.id), tag = link ? 'a' : 'div';
-    return `<${tag} class="gcard${g.state === 'in' ? ' live' : ''}"${link ? ` href="${link}"` : ''}>${row(g.away, wa)}${row(g.home, wh)}<div class="cap">${esc(status)}${g.note ? ' · ' + esc(g.note) : ''}</div>${tail}${g.state === 'pre' && SPORT.sim ? '<div class="cap dim">Open to simulate this matchup</div>' : ''}</${tag}>`;
-  };
   const nLive = games.filter(g => g.state === 'in').length, nDone = games.filter(g => g.state === 'post').length;
-  const parts = [h('div', { class: 'panel pad', style: { marginTop: '14px' } }, h('div', { class: 'row sb' }, h('h2', {}, 'Scoreboard'), h('span', { class: 'cap' }, `${games.length} ${games.length === 1 ? 'game' : 'games'}${nLive ? ` · ${nLive} live` : ''}${nDone ? ` · ${nDone} final` : ''}`)), h('div', { class: 'gcards', style: { marginTop: '10px' }, html: sorted.map(card).join('') }))];
+  const parts = [h('div', { class: 'panel pad', style: { marginTop: '14px' } }, h('div', { class: 'row sb' }, h('h2', {}, 'Scoreboard'), h('span', { class: 'cap' }, `${games.length} ${games.length === 1 ? 'game' : 'games'}${nLive ? ` · ${nLive} live` : ''}${nDone ? ` · ${nDone} final` : ''}`)), h('div', { class: 'gcards', style: { marginTop: '10px' }, html: sorted.map(todayCard).join('') }))];
   const stand = standoutLines(games);
   if (stand.length) parts.push(h('div', { class: 'panel pad', style: { marginTop: '14px' } }, h('div', { class: 'row sb' }, h('h2', {}, 'Standout performances'), h('span', { class: 'cap' }, 'game leaders, biggest lines first')),
     h('ol', { class: 'standout' }, stand.map(x => h('li', {}, h('div', { html: avatar(x.pid || 0, x.who, 36) }), h('div', { class: 'grow', style: { minWidth: 0 } }, D.players.has(x.pid) ? h('a', { href: href('/player/' + x.pid), style: { fontWeight: 600 } }, x.who) : h('b', {}, x.who), h('div', { class: 'cap' }, `${x.team.abbr} vs ${x.opp.abbr}`)), h('div', { class: 'so-v', html: `<b>${esc(x.v)}</b><span>${esc(x.lab)}</span>` }))))));
