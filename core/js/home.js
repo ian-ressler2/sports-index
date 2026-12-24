@@ -11,6 +11,7 @@ App.pages.home = async function ({ D, el }) {
   const top = (g, k, n = 5, qual = true, asc = false) => { const rows = listOf(D, g).filter(r => !qual || isQual(D, g, r)).filter(r => isFinite(r[k])); rows.sort((a, b) => asc ? a[k] - b[k] : b[k] - a[k]); return rows.slice(0, n); };
   const list = ({ title, g, k, f, qual = true, asc = false }) => {
     const rows = top(g, k, 5, qual, asc), isT = isTeamG(g), [first, ...rest] = rows;
+    if (!first) return null; /* a feed that leaves the stat blank gets no card, not an empty one */
     const name = r => isT ? D.teams.get(r.id).name : r.name, abbr = r => isT ? '' : D.teams.get(r.tid)?.abbr || '';
     const face = (r, n) => isT ? tbadge(D, r.id, n) : avatar(r.id, r.name, n);
     const open = r => () => navTo((isT ? '/team/' : '/player/') + r.id);

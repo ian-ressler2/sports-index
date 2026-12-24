@@ -251,3 +251,13 @@ footer{margin-top:20px}
 }
 /* a long row of group buttons scrolls inside itself instead of widening the page on a phone */
 .pagehead>*,.pagehead .row,.pagehead .seg{min-width:0;max-width:100%}
+/* a labelled field wraps its caption and control: only the control is drawn as a box */
+label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
+.fld .cap{padding-left:4px}
+/* leader spotlight: the name and figure scale with the card, so a long surname is not cut mid-word */
+.lead{container-type:inline-size}
+.lead .star .who b{font-size:clamp(16px,7.4cqi,23px);overflow-wrap:break-word}
+.lead .star>strong{font-size:clamp(28px,13cqi,46px)}
+@container (max-width:340px){.lead .star{gap:10px;padding:12px 10px}.lead .star .av{width:52px!important;height:52px!important}}
+/* with the full nav beside it there is no room for the search label: keep the icon and shortcut */
+@media (min-width:761px) and (max-width:1500px){.top .sbtn{flex:none;min-width:0}.top .sbtn span{display:none}}

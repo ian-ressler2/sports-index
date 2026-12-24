@@ -1,5 +1,7 @@
 /* data.js: soccer season loader (ESPN feeds). The table comes from the standings, club numbers from ESPN's per-club season totals, and player numbers
    from each club's roster feed, which carries every player's season totals (one request per club). ESPN publishes no bulk player table for soccer. */
+/* ESPN often sends shotsFaced as 0: shots on target faced are then the ones saved plus the ones that went in */
+const faced = k => k.shotsFaced || ((k.saves || 0) + (k.goalsConceded || 0)) || undefined;
 const safeDiv = (a, b) => b ? a / b : NaN;
 const pctOf = (a, b) => b ? a / b * 100 : NaN;
 /* a stable colour per club: ESPN's standings carry none, so spread the ids around the colour wheel */
@@ -42,7 +44,7 @@ function socPlayerRow(r) {
   const app = g.appearances, subs = g.subIns || 0, st = app - subs, goals = o.totalGoals || 0, ast = o.goalAssists || 0, sh = o.totalShots, sot = o.shotsOnTarget;
   const row = { id: r.id, name: r.name, tid: r.tid, pos: r.pos, age: r.age, jersey: r.jersey, h: r.h, nat: r.nat, nt: 1, app, st, sub: subs };
   if (r.pos === 'G') {
-    Object.assign(row, { sv: k.saves, sf: k.shotsFaced, gc: k.goalsConceded, svp: pctOf(k.saves, k.shotsFaced), svpa: safeDiv(k.saves, app), sfpa: safeDiv(k.shotsFaced, app), gcpa: safeDiv(k.goalsConceded, app), yc: g.yellowCards || 0, rc: g.redCards || 0 });
+    Object.assign(row, { sv: k.saves, sf: faced(k), gc: k.goalsConceded, svp: pctOf(k.saves, faced(k)), svpa: safeDiv(k.saves, app), sfpa: safeDiv(faced(k), app), gcpa: safeDiv(k.goalsConceded, app), yc: g.yellowCards || 0, rc: g.redCards || 0 });
     return row;
   }
   Object.assign(row, {
@@ -94,7 +96,7 @@ async function loadSeason(season, prog = () => { }) {
       hdg: of.headedGoals, pkg: of.penaltyKickGoals, fkg: of.freeKickGoals, crng: g(ge.wonCorners),
       poss: of.possessionPct, pasg: g(of.totalPasses), passp: pctOf(of.accuratePasses, of.totalPasses), lbg: g(of.totalLongBalls), lbp: pctOf(of.accurateLongBalls, of.totalLongBalls), crsg: g(of.totalCrosses), crsp: pctOf(of.accurateCrosses, of.totalCrosses), offg: g(of.offsides),
       duelp: pctOf(ge.duelsWon, ge.duels), recg: g(df.recoveries), fsg: g(ge.foulsSuffered),
-      ga: st.ga, gag: g(st.ga), xga: gk.avgExpectedGoalsConceded, cs: gk.cleanSheet, csp: pctOf(gk.cleanSheet, gp), sfg: g(gk.shotsFaced), svg: g(gk.saves), svp: pctOf(gk.saves, gk.shotsFaced), pks: gk.penaltyKicksSaved, bcs: gk.bigChanceSaves,
+      ga: st.ga, gag: g(st.ga), xga: gk.avgExpectedGoalsConceded, cs: gk.cleanSheet, csp: pctOf(gk.cleanSheet, gp), sfg: g(faced(gk)), svg: g(gk.saves), svp: pctOf(gk.saves, faced(gk)), pks: gk.penaltyKicksSaved, bcs: gk.bigChanceSaves,
       tklg: g(df.totalTackles), tklp: pctOf(df.effectiveTackles, df.totalTackles), intg: g(df.interceptions), clrg: g(df.totalClearance), blkg: g(df.blockedShots), fcg: g(ge.foulsCommitted), ycg: g(ge.yellowCards), red: (ge.redCards || 0) + (ge.secondYellow || 0),
     });
   }
