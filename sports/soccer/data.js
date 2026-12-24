@@ -110,7 +110,7 @@ async function loadSeason(season, prog = () => { }) {
   D.pl = pl; D.plList = [...pl.values()]; D.gk = gk; D.gkList = [...gk.values()];
   D.q = { pl: Math.max(1, Math.ceil(0.35 * D.maxG)), gk: Math.max(1, Math.ceil(0.35 * D.maxG)) };
   D.players = new Map();
-  for (const r of [...D.plList, ...D.gkList]) D.players.set(r.id, { id: r.id, name: r.name, tid: r.tid, pos: r.pos, w: r.app || 0, key: slugify(r.name) });
+  for (const r of [...D.plList, ...D.gkList]) D.players.set(r.id, { id: r.id, name: r.name, tid: r.tid, pos: r.pos, w: r.app || 0, key: slugify(r.name), hs: r.hs });
   D.maps = { pl, gk, tof: tk, tpo: tk, tdf: tk }; D.lists = { pl: D.plList, gk: D.gkList, tof: D.tofList, tpo: D.tpoList, tdf: D.tdfList };
   for (const g of ['pl', 'gk', 'tof', 'tpo', 'tdf']) buildPct(D, g);
   return D;
