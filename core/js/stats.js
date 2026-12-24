@@ -85,7 +85,8 @@ App.pages.stats = async function ({ path, q, D, el }) {
       return true;
     });
   }
-  function visibleCols() { const all = COLS[g]; if (S.situ) return SPORT.sit.cols[g].map(k => COLMAP[g][k]).filter(Boolean); return all.filter(c => S.groups.has(c.g)); }
+  function visibleCols() { const all = COLS[g]; if (S.situ) return SPORT.sit.cols[g].map(k => COLMAP[g][k]).filter(Boolean); /* SPORT.optional: columns a feed may not carry at all; hidden rather than shown as a wall of dashes or zeros */
+    return all.filter(c => S.groups.has(c.g) && (!SPORT.optional?.includes(c.k) || listOf(D, g).some(r => r[c.k]))); }
   function localPct(rows, cols) { const P = {}; for (const c of cols) P[c.k] = rows.map(r => r[c.k]).filter(isFinite).sort((a, b) => a - b); return (c, v) => { const a = P[c.k]; if (!a || a.length < 5 || !isFinite(v)) return NaN; const [lo, hi] = bounds(a, v); let p = (lo + .5 * (hi - lo)) / a.length * 100; if (c.d < 0) p = 100 - p; return clamp(Math.round(p), 1, 99); }; }
 
   let lastRows = [], lastCols = [];

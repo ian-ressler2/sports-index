@@ -33,6 +33,7 @@ const WNBA_RECIPES = {
   tdf: [{ name: 'Best defense', desc: 'Forces misses and turnovers', ing: { drtg: -2, oefg: -1.5, otovp: 1 } }],
 };
 SPORT.groupOrder = ['pl', 'tof', 'tdf'];
+SPORT.optional = ['pfg', 'tech'];
 Object.assign(SPORT, {
   id: 'wnba', name: 'Hardwood Index', first: 'Hardwood', word: 'INDEX', short: 'WNBA', accent: '#ff9f1c',
   seasons: { first: 2015, current: wnbaCurrentSeason(), label: s => String(s) },

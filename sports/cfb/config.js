@@ -14,6 +14,7 @@ const CFB_ROLE = {
 };
 for (const g in GROUP_META) SPORT.groups[g] = { ...GROUP_META[g], ...CFB_ROLE[g] };
 SPORT.groupOrder = ['qb', 'rb', 'wr', 'df', 'k', 'p', 'kr', 'tof', 'tdf', 'tsp'];
+SPORT.optional = ['rbig', 'qbh', 'hur'];
 const CFB_TAPE = {
   k: ['gp', 'fgm', 'fga', 'fgp', 'fg40', 'f50', 'fgl', 'xpp', 'kpts'],
   p: ['gp', 'punts', 'pavg', 'pnet', 'plong', 'in20', 'in20p'],
