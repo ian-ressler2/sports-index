@@ -6,8 +6,10 @@ const per = (x, min, n = 36) => safeDiv(x, min) * n;
 
 function mapPlayer(r, tm) {
   const g = r.v.general || {}, o = r.v.offensive || {}, d = r.v.defensive || {};
-  const gp = g.gamesPlayed, min = g.minutes, fga = o.fieldGoalsAttempted, fgm = o.fieldGoalsMade, fta = o.freeThrowsAttempted, ftm = o.freeThrowsMade, tpm = o.threePointFieldGoalsMade, tpa = o.threePointFieldGoalsAttempted;
-  const pts = o.points, reb = g.rebounds, ast = o.assists, stl = d.steals, blk = d.blocks, tov = o.turnovers;
+  /* ESPN's WNBA feed sends only per-game averages for most of these, so rebuild a missing season total from games played */
+  const gp = g.gamesPlayed, tot = (t, avg) => t ?? (avg != null && gp ? Math.round(avg * gp) : undefined);
+  const min = tot(g.minutes, g.avgMinutes), fga = tot(o.fieldGoalsAttempted, o.avgFieldGoalsAttempted), fgm = tot(o.fieldGoalsMade, o.avgFieldGoalsMade), fta = tot(o.freeThrowsAttempted, o.avgFreeThrowsAttempted), ftm = tot(o.freeThrowsMade, o.avgFreeThrowsMade), tpm = tot(o.threePointFieldGoalsMade, o.avgThreePointFieldGoalsMade), tpa = tot(o.threePointFieldGoalsAttempted, o.avgThreePointFieldGoalsAttempted);
+  const pts = o.points, reb = tot(g.rebounds, g.avgRebounds), ast = tot(o.assists, o.avgAssists), stl = tot(d.steals, d.avgSteals), blk = tot(d.blocks, d.avgBlocks), tov = tot(o.turnovers, o.avgTurnovers);
   const row = {
     id: +r.id, name: r.name, tid: +r.tid, pos: r.pos, age: r.age, nt: r.nt, gp, mpg: g.avgMinutes, min,
     ppg: o.avgPoints, pts, fgapg: o.avgFieldGoalsAttempted, tpmpg: o.avgThreePointFieldGoalsMade, tpapg: o.avgThreePointFieldGoalsAttempted, ftapg: o.avgFreeThrowsAttempted,
@@ -34,7 +36,7 @@ async function loadSeason(season, prog = () => { }) {
   const T = { ath: [true, () => espnAthletes(season)], team: [true, () => espnTeamStats(season)], stand: [true, () => espnStandings(season)] };
   const names = Object.keys(T), res = {}; let done = 0;
   await Promise.all(names.map(async n => {
-    try { res[n] = await cached(`${season}:${n}`, ttl, T[n][1]); } catch (e) { res[n] = null; res[n + '_err'] = e; }
+    try { res[n] = await cached(`${season}:${n}:v2`, ttl, T[n][1]); } catch (e) { res[n] = null; res[n + '_err'] = e; }
     prog(++done / names.length, n);
   }));
   for (const n of names) if (T[n][0] && !res[n]) throw new Error(`Could not load ${n} from ESPN (${res[n + '_err']?.message || 'network'}).`);
