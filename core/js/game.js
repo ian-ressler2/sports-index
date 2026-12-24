@@ -108,7 +108,7 @@ App.pages.games = async function ({ q, D, el }) {
   const span = SPORT.gameSpan || 14, defEnd = App.season === SPORT.seasons.current ? new Date() : SPORT.seasonEnd(App.season);
   const end = q.d ? parseYmd(+q.d) : defEnd, start = new Date(end); start.setDate(start.getDate() - span + 1);
   const shift = k => { const d = new Date(end); d.setDate(d.getDate() + k * span); navTo('/games', { d: ymd(d) }); };
-  const dateIn = h('input', { type: 'date', class: 'sel sm', value: end.toISOString().slice(0, 10), onchange: e => { const v = e.target.value; if (v) navTo('/games', { d: v.replaceAll('-', '') }); } });
+  const dateIn = h('input', { type: 'date', class: 'sel sm', value: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`, onchange: e => { const v = e.target.value; if (v) navTo('/games', { d: v.replaceAll('-', '') }); } });
   const bar = h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap', margin: '14px 0' } }, h('button', { class: 'btn sm', type: 'button', onclick: () => shift(-1) }, '‹ Earlier'), dateIn, h('button', { class: 'btn sm', type: 'button', onclick: () => shift(1) }, 'Later ›'), SPORT.sim ? h('a', { class: 'btn sm pri', href: href('/sim') }, 'Simulate a game') : null);
   const out = h('div', {}, loadingEl('Loading games'));
   mount(el, pageHead('GAME CENTER', 'Games', `Replay any finished ${SPORT.short} game play by play${SPORT.sim ? ', or simulate your own matchup' : ''}. ${SPORT.gamesNote || ''}`), bar, out);
@@ -118,7 +118,7 @@ App.pages.games = async function ({ q, D, el }) {
   bar.insertBefore(tsel, bar.lastChild);
   const list = games.filter(g => !team || g.home.id === team || g.away.id === team).sort((a, b) => b.t.localeCompare(a.t));
   const byDay = new Map(); for (const g of list) { const k = g.day; (byDay.get(k) || byDay.set(k, []).get(k)).push(g); }
-  const card = g => gameCard(g, { link: href('/game/' + g.id), status: g.status || '' });
+  const card = g => gameCard(g, { link: href('/game/' + g.id), status: (g.state === 'in' ? 'Live · ' : '') + (g.status || '') });
   mount(out, [...byDay].map(([d, gs]) => h('div', { class: 'stack', style: { marginBottom: '16px' } }, h('div', { class: 'daysep' }, new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })), h('div', { class: 'gcards', html: gs.map(card).join('') }))));
 };
 

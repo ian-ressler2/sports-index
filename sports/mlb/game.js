@@ -6,12 +6,12 @@ SPORT.gameSpan = 2; SPORT.closeMargin = 1;
 SPORT.gamesNote = 'Open a game to see every pitch in the strike zone and every ball in play on the field.';
 const mlbLogo = id => `https://www.mlbstatic.com/team-logos/${id}.svg`;
 const mlbDay = n => { const s = String(n); return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`; };
-SPORT.listGames = (a, b) => cached(`bd:${a}-${b}`, 300e3, async () => {
+SPORT.listGames = (a, b) => cached(`bd2:${a}-${b}`, 300e3, async () => {
   const j = await getJSON(`${API}/schedule?sportId=1&startDate=${mlbDay(a)}&endDate=${mlbDay(b)}&hydrate=team&gameType=R,F,D,L,W`);
   return (j.dates || []).flatMap(d => d.games.map(g => {
     const st = g.status || {}; if (st.abstractGameCode === 'P' || st.codedGameState === 'S' || /postponed|cancel|suspended/i.test(st.detailedState || '')) return null;
     const tm = w => { const t = g.teams[w]; return { id: t.team.id, abbr: t.team.abbreviation, name: t.team.name, logo: mlbLogo(t.team.id), score: t.score }; };
-    return { id: String(g.gamePk), t: g.gameDate, day: g.officialDate || d.date, final: st.abstractGameCode === 'F', status: st.detailedState || '', home: tm('home'), away: tm('away') };
+    return { id: String(g.gamePk), t: g.gameDate, day: g.officialDate || d.date, state: st.abstractGameCode === 'F' ? 'post' : st.abstractGameCode === 'L' ? 'in' : 'pre', final: st.abstractGameCode === 'F', status: st.detailedState || '', home: tm('home'), away: tm('away') };
   }).filter(Boolean));
 });
 /* MLB's content feed lists every highlight clip as several encodings; use the 720p mp4 */

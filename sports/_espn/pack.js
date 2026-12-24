@@ -143,7 +143,7 @@ async function gameIdsFor(kind, id, season, postToo = false) {
 SPORT.dataSrc = 'ESPN';
 /* ---- game center: the scoreboard for a date window and one game's full play by play ---- */
 /* ESPN's scoreboard rejects a start-end range, so ask for one day at a time and merge */
-const ESPN_BOARD = (a, b) => cached(`bd:${a}-${b}`, 300e3, async () => {
+const ESPN_BOARD = (a, b) => cached(`bd2:${a}-${b}`, 300e3, async () => {
   const days = [], d0 = new Date(Math.floor(a / 10000), Math.floor(a / 100) % 100 - 1, a % 100), d1 = new Date(Math.floor(b / 10000), Math.floor(b / 100) % 100 - 1, b % 100);
   for (const d = new Date(d0); d <= d1 && days.length < 14; d.setDate(d.getDate() + 1)) days.push(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
   const seen = new Set(), events = [];
@@ -152,7 +152,7 @@ const ESPN_BOARD = (a, b) => cached(`bd:${a}-${b}`, 300e3, async () => {
     const c = e.competitions?.[0]; if (!c) return null; const st = c.status?.type || {};
     const tm = w => { const k = c.competitors.find(z => z.homeAway === w); return { id: +k.team.id, abbr: k.team.abbreviation, name: k.team.displayName, logo: espnLogo(k.team), score: +(k.score?.value ?? k.score) }; };
     if (st.state === 'pre') return null;
-    return { id: e.id, t: e.date, day: new Date(e.date).toLocaleDateString('en-CA'), final: !!st.completed, status: st.shortDetail || st.description || '', home: tm('home'), away: tm('away') };
+    return { id: e.id, t: e.date, day: new Date(e.date).toLocaleDateString('en-CA'), state: st.state, final: !!st.completed, status: st.shortDetail || st.description || '', home: tm('home'), away: tm('away') };
   }).filter(Boolean);
 });
 SPORT.listGames = (a, b) => ESPN_BOARD(a, b);

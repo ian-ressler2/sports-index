@@ -228,3 +228,5 @@ footer{margin-top:20px}
 .rail .gcard .st{white-space:nowrap;overflow:hidden}
 .rail{grid-auto-columns:minmax(264px,280px)}
 @media (max-width:700px){.rail{grid-auto-columns:82%}}
+/* header tiles: at most four to a row, so eight make two even rows */
+.hdr .tiles{grid-template-columns:repeat(auto-fit,minmax(max(140px,22%),1fr))}
