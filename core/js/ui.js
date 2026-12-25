@@ -56,7 +56,7 @@ function explainer(body, title) {
 }
 function pageHead(eyebrow, title, sub, right, share = true) {
   const side = share ? (right ? h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' } }, right, shareBtn()) : shareBtn()) : right;
-  return h('div', { class: 'pagehead' }, h('div', {}, h('div', { class: 'eyebrow' }, eyebrow), h('h1', {}, title), sub ? h('p', { class: 'sub', style: { margin: '10px 0 0' } }, sub) : null), side || null);
+  return h('div', { class: 'pagehead' }, h('div', {}, h('div', { class: 'eyebrow' }, eyebrow), h('h1', {}, title), sub ? h('p', { class: 'sub', style: { margin: '10px 0 0' }, onclick: e => e.currentTarget.classList.toggle('all') }, sub) : null), side || null);
 }
 const seasonLabel = D => (D.final ? `${SPORT.seasons.label(D.season)} ${D.stage || 'REGULAR SEASON'}` : `${SPORT.seasons.label(D.season)} · THROUGH ${SPORT.unit || 'GAME'} ${D.maxG}`).toUpperCase();
 const sourceNote = () => SPORT.sourceNote || '';
