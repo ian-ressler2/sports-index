@@ -273,3 +273,14 @@ label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
   table.std td:first-child,table.std th:first-child{position:sticky;left:0;z-index:1;background:var(--bg2)}
   table.std td,table.std th{padding-inline:7px}
 }
+/* odds on phones: short team names with the record underneath, so every chance fits without scrolling sideways */
+table.odds .tab{display:none}
+@media (max-width:700px){
+  table.odds .rec,table.odds .tn{display:none}
+  table.odds .tab{display:flex;flex-direction:column;line-height:1.25}
+  table.odds .tab small{font:500 10.5px var(--f-mono);color:var(--fg3)}
+  table.odds td,table.odds th{padding-inline:3px}
+  table.odds td:first-child,table.odds th:first-child{padding-left:8px}
+  table.odds th{white-space:normal;vertical-align:bottom;font-size:10px}
+  table.odds .odd{min-width:42px}.odd b{padding:0 4px}
+}
