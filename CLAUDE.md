@@ -34,7 +34,7 @@ Needs Python 3, Node, `pip install playwright`, `playwright install chromium`. `
     python3 tests/test_log_clips.py nba "/player/100001?tab=log"
 
 Tests run against mocked feeds (`tests/espn_mock.py`, `tests/specs/`); passing does not prove the live feeds work.
-CI lints and smoke-tests only mlb, nhl, nba, nfl, and does not run `test_live.py` or `test_log_clips.py`.
+CI lints and smoke-tests all ten sports, but does not run `test_live.py` or `test_log_clips.py`.
 
 ### Windows
 - Set UTF-8 mode first (`$env:PYTHONUTF8=1`), or the build fails with `UnicodeDecodeError`.

@@ -48,12 +48,12 @@ jobs:
           for f in .cache/odds_history/*.json; do [ -e "$f" ] || continue; s=$(basename "$f" .json); [ -d "dist/$s" ] && cp "$f" "dist/$s/odds_history.json"; done; true
       - name: Lint for undefined identifiers
         run: |
-          for s in mlb nhl nba nfl; do node --expose-internals tools/lint_globals.js dist/assets/core.js dist/$s/sport.js; done
+          for s in mlb nhl nba wnba nfl cbb cfb epl mls ucl; do node --expose-internals tools/lint_globals.js dist/assets/core.js dist/$s/sport.js; done
       - name: Smoke tests (mocked feeds)
         run: |
           python3 tests/smoke_landing.py
           python3 tests/smoke_mlb.py / /stats/bat /player/1000 /team/108 /teams /compare
-          for s in nhl nba nfl; do python3 tests/smoke_espn.py $s; done
+          for s in nhl nba wnba nfl cbb cfb epl mls ucl; do python3 tests/smoke_espn.py $s; done
       - name: Real-shape fixture tests
         run: |
           node tests/test_real_shapes.js
