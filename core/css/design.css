@@ -265,7 +265,7 @@ label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
 .toolbar .fbtn{display:none}
 @media (max-width:700px){
   .toolbar .fbtn{display:inline-flex;align-items:center;gap:6px;flex:none}
-  .toolbar .ctl .ffind{flex:1;width:0!important;min-width:0}
+  .toolbar .ctl .ffind{flex:1 1 calc(100% - 130px);width:0!important;min-width:0}
   .toolbar:not(.open)>:not(.ctl),.toolbar:not(.open)>.ctl>:not(.ffind):not(.fbtn){display:none}
 }
 /* standings on phones: the team stays put while the other columns scroll */
@@ -276,13 +276,15 @@ label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
 /* odds on phones: short team names with the record underneath, so every chance fits without scrolling sideways */
 table.odds .tab{display:none}
 @media (max-width:700px){
-  table.odds .rec,table.odds .tn{display:none}
+  table.odds .rec,table.odds td:first-child b.tn{display:none}
   table.odds .tab{display:flex;flex-direction:column;line-height:1.25}
   table.odds .tab small{font:500 10.5px var(--f-mono);color:var(--fg3)}
-  table.odds td,table.odds th{padding-inline:3px}
-  table.odds td:first-child,table.odds th:first-child{padding-left:8px}
-  table.odds th{white-space:normal;vertical-align:bottom;font-size:10px}
-  table.odds .odd{min-width:42px}.odd b{padding:0 4px}
+  table.odds td,table.odds th{padding-inline:2px}
+  table.odds td:first-child,table.odds th:first-child{padding-left:4px}
+  table.odds th{white-space:normal;vertical-align:bottom;font-size:9.5px;letter-spacing:0}
+  table.odds td:first-child .row{gap:5px!important}
+  table.odds .odd{min-width:36px}table.odds .odd b{padding:0 3px;font-size:11px}
+  table.odds td.mk{font-size:11px}
 }
 /* phones: a page's intro is two lines, and a tap shows the rest, so the numbers come up sooner */
 @media (max-width:700px){
