@@ -42,6 +42,18 @@ def share_tags(title, desc, path, image):
             '<meta name="twitter:card" content="summary_large_image">')
 
 
+def app_tags(up):
+    """lets a phone add the site to its home screen and open it full screen; `up` is the way back to the site's root"""
+    return (f'<link rel="manifest" href="{up}manifest.webmanifest">\n<link rel="apple-touch-icon" href="{up}assets/img/icon-180.png">\n'
+            '<meta name="theme-color" content="#0d1318">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Sports Index">')
+
+
+def manifest():
+    icons = [{"src": f"assets/img/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": p} for n in (192, 512) for p in ("any", "maskable")]
+    return json.dumps({"name": "Sports Index", "short_name": "Sports Index", "description": "Stats, standings and playoff odds.", "start_url": "./", "scope": "./",
+                       "display": "standalone", "background_color": "#0d1318", "theme_color": "#0d1318", "icons": icons}, indent=1)
+
+
 def page(title, desc, sport, body_css, head_extra, scripts_html, icon):
     return f"""<!doctype html>
 <html lang="en" data-sport="{sport}">
@@ -84,6 +96,7 @@ def icon(color):
 def build():
     DIST.mkdir(exist_ok=True)
     (DIST / "assets").mkdir(exist_ok=True)
+    (DIST / "manifest.webmanifest").write_text(manifest())
     base_css = read("core/css/base.css") + read("core/css/design.css")
     (DIST / "assets" / "core.css").write_text(base_css)
     cj = core_js()
@@ -95,14 +108,14 @@ def build():
         if meta.get("static"):
             # a hand-written page that does not use the stats engine; it still gets the shared stylesheet and the theme tokens
             (d / "index.html").write_text(read(f"sports/{s}/{meta['static']}").replace("<!--THEME-->", theme_css(meta)).replace("../assets/core.css", f"../assets/core.css?v={stamp(base_css)}")
-                                          .replace("</head>", share_tags(f'{meta["name"]} · {meta["short"]}', meta["desc"], f"{s}/", f"og-{s}") + "\n</head>", 1))
+                                          .replace("</head>", share_tags(f'{meta["name"]} · {meta["short"]}', meta["desc"], f"{s}/", f"og-{s}") + "\n" + app_tags("../") + "\n</head>", 1))
             print(f"{s}: static page")
             continue
         sj = sport_js(s)
         (d / "sport.js").write_text(sj)
         theme = theme_css(meta)
         title = f'{meta["name"]} · {meta["short"]} stats'
-        html = page(title, meta["desc"], s, "", share_tags(title, meta["desc"], f"{s}/", f"og-{s}") + f'\n<link rel="stylesheet" href="../assets/core.css?v={stamp(base_css)}">\n<style>\n{theme}\n</style>',
+        html = page(title, meta["desc"], s, "", share_tags(title, meta["desc"], f"{s}/", f"og-{s}") + "\n" + app_tags("../") + f'\n<link rel="stylesheet" href="../assets/core.css?v={stamp(base_css)}">\n<style>\n{theme}\n</style>',
                     f'<script src="../assets/core.js?v={stamp(cj)}"></script>\n<script src="sport.js?v={stamp(sj)}"></script>', icon(meta["accent"]))
         (d / "index.html").write_text(html)
         single = page(title, meta["desc"], s, "", f"<style>\n{base_css}\n{theme}\n</style>", f"<script>\n{cj}\n</script>\n<script>\n{sj}\n</script>", icon(meta["accent"]))
@@ -115,7 +128,7 @@ def build():
         ljs = read("landing/landing.js")
         sports_json = json.dumps({k: {**{x: v[x] for x in ("name", "short", "desc", "accent", "tagline")}, "light": (v.get("theme") or {}).get("light", {}).get("acc", v["accent"])} for k, v in SPORTS.items()})
         html = page("Sports Index · stats for every sport", "Leaderboards, percentiles, charts and a stat lab for baseball, hockey, basketball, football and more.", "landing", "",
-                    share_tags("Sports Index · stats for every sport", "Leaderboards, percentiles, charts and playoff odds for eleven sports sites.", "", "og") + f"\n<style>\n{base_css}\n{lcss}\n</style>", f"<script>const SPORTS_META = {sports_json};</script>\n<script>\n{ljs}\n</script>", icon("#ff8a4c"))
+                    share_tags("Sports Index · stats for every sport", "Leaderboards, percentiles, charts and playoff odds for eleven sports sites.", "", "og") + "\n" + app_tags("") + f"\n<style>\n{base_css}\n{lcss}\n</style>", f"<script>const SPORTS_META = {sports_json};</script>\n<script>\n{ljs}\n</script>", icon("#ff8a4c"))
         (DIST / "index.html").write_text(html)
         print("landing built")
 

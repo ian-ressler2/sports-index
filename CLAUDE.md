@@ -15,7 +15,8 @@ Vanilla-JS, no-framework static SPAs for sports stats. Live: https://ian-ressler
 - `sports/<id>/`: per-sport config and data. `sports/sports.json` lists each site's files; **order matters**.
 - Sites: mlb, nhl, nba, wnba, nfl, cbb, cfb, epl, mls, ucl, plus `podium` (F1, golf, tennis: one hand-written static page).
 - `sports/_espn/` (`espn.js`, `pack.js`): shared ESPN adapter. epl, mls and ucl share `sports/soccer/`. MLB uses statsapi.mlb.com.
-- `landing/`: sport picker. `tools/build.py` writes `dist/`, including `dist/standalone/<sport>.html`.
+- `landing/`: sport picker, in-season sports first, plus "Your teams" (the Watch lists in localStorage; ESPN's team *schedule* feed is used because the plain team feed has no CORS). `landing/img/`: link-preview cards and app icons, redrawn with `tools/make_images.py`. `tools/build.py` also writes `manifest.webmanifest`.
+- `tools/build.py` writes `dist/`, including `dist/standalone/<sport>.html`.
 - Odds simulator: `core/js/season.js` (`seasonSimulate`), driven by each sport's `SPORT.season`.
 - Market column on the odds page (and Australian Open prices in `podium`): `core/js/market.js`, Polymarket public data, set per sport by `season.market` (event title regex). A renamed event or a team-name mismatch hides it silently; aliases are `MKT_ALIAS`.
 - Game page: `core/js/game.js`. Feed-outage banner: `FEED` in `core/js/util.js` (403/429/5xx/network, not 404).
