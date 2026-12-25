@@ -22,6 +22,7 @@ const cards=Object.entries(SPORTS_META).sort((a,b)=>rank(a[0])-rank(b[0])).map((
 document.body.appendChild(el(`<div class="lp">
 <div class="lp-top"><div class="lp-brand">Sports<b>Index</b></div><button class="lp-theme" id="lpt" aria-label="Toggle theme">Theme</button></div>
 <section class="lp-hero"><div class="eyebrow">${Object.keys(SPORTS_META).length} sites · one set of tools</div><h1>Every stat, <em>ranked</em> against the field.</h1><p>Pick a sport. Each site has the same toolkit: sortable leaderboards with percentile shading, a stat lab for building your own metrics, side-by-side compare, and charts drawn from public tracking data.</p></section>
+<section class="lp-mine" id="lpmine" hidden><div class="lp-th"><span class="eyebrow">Your teams</span><span class="cap" id="lpminehint"></span></div><div class="lp-teams" id="lpteams"></div></section>
 <section class="lp-live" id="lplive" hidden><div class="lp-th"><span class="eyebrow">Today across the board</span><span class="cap" id="lpcount"></span></div><div class="lp-rail" id="lprail"></div></section>
 <div class="lp-grid">${cards}</div>
 <div class="lp-feat"><div><h3>Percentiles everywhere</h3><p>Every number is shaded against qualified players, flipped where lower is better.</p></div><div><h3>Build your own stat</h3><p>Combine columns into a formula, filter the field, and plot anything against anything.</p></div><div><h3>Compare</h3><p>Two players or two teams on a tale of the tape and a percentile radar.</p></div><div><h3>Runs in your browser</h3><p>No account and no server. Data loads live from public stats feeds and is cached locally.</p></div></div>
@@ -62,6 +63,43 @@ Object.keys(SPORTS_META).forEach(k=>scores(k).then(gs=>{
   if(b){b.textContent=live?`${live} live`:`${gs.length} today`;b.classList.toggle('live',!!live)}
   drawScores();
 }).catch(()=>{}));
+/* your teams: everything watched on any of the sites (the same browser list the Watch button writes), with record, next game and the site's own odds */
+const read=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const favs=Object.keys(SPORTS_META).sort((a,b)=>rank(a)-rank(b)).flatMap(k=>{const a=read('dm:watch:'+k,[]);return Array.isArray(a)?a.filter(w=>w&&w.t==='t'&&/^\d+$/.test(w.id)).map(w=>({k,id:w.id})):[]}).slice(0,12);
+const when=t=>new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+', '+clock(t);
+async function teamInfo(k,id){
+  if(k==='mlb'){const day=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,end=new Date(now);end.setDate(end.getDate()+200);
+    const [tj,sj]=await Promise.all([json(`https://statsapi.mlb.com/api/v1/teams/${id}`),json(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=${id}&startDate=${day(now)}&endDate=${day(end)}&hydrate=team`)]);
+    const g=(sj.dates||[]).flatMap(d=>d.games).find(x=>x.status.abstractGameCode!=='F'),me=g&&(g.teams.home.team.id==id?'home':'away'),op=g&&g.teams[me==='home'?'away':'home'].team,r=g&&g.gameType==='R'&&g.teams[me].leagueRecord;
+    return{name:tj.teams[0].name,logo:`https://www.mlbstatic.com/team-logos/${id}.svg`,line:r?`${r.wins}-${r.losses}`:'',next:g?`${me==='home'?'vs':'@'} ${op.abbreviation||op.name} · ${when(g.gameDate)}`:''};}
+  /* the schedule feed carries the record and standing too; the plain team feed cannot be read from another site */
+  const base=`https://site.web.api.espn.com/apis/site/v2/sports/${LG[k]}/teams/${id}/schedule`,soccer=LG[k].startsWith('soccer');
+  const sj=await json(base),t=sj.team;let ev=sj.events||[];
+  if(soccer){try{ev=ev.concat((await json(base+'?fixture=true')).events||[])}catch(e){}}
+  ev=ev.filter(e=>e.competitions?.[0]).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const st=e=>e.competitions[0].status?.type?.state,e=ev.find(x=>st(x)==='in')||ev.find(x=>st(x)==='pre')||ev.filter(x=>st(x)==='post').pop();let next='';
+  if(e){const c=e.competitions[0],me=c.competitors.find(x=>String(x.team.id)===String(id)),op=c.competitors.find(x=>x!==me),at=me?.homeAway==='home'?'vs':'@',nm=op?.team.abbreviation||'',sc=x=>x?.score?.displayValue??x?.score??'';
+    next=st(e)==='pre'?`${at} ${nm} · ${when(e.date)}`:`${st(e)==='in'?'Live':'Last'} ${sc(me)}-${sc(op)} ${at} ${nm}`;}
+  return{name:t.displayName,logo:dark()?String(t.logo||'').replace('/500/','/500-dark/'):t.logo||'',alt:t.logo||'',line:[t.recordSummary,t.standingSummary].filter(Boolean).join(' · '),next};
+}
+/* odds come from the daily file where the site has one, otherwise from the run this browser last saved on the Odds page */
+const PLAYOFF={epl:'Top 4',ucl:'Knockouts',cfb:'Playoff',cbb:'NCAA field'};
+async function teamOdds(k,id){
+  let days=[];try{days=(await json(`${k}/odds_history.json`)).days||[]}catch(e){}
+  if(!days.length){try{const key=Object.keys(localStorage).filter(x=>x.startsWith(`oddsHist:${k}:`)).sort().pop();if(key)days=read(key,{}).days||[]}catch(e){}}
+  const d=days[days.length-1],v=d?.t?.[id];if(!v||!v.length)return null;
+  const pc=x=>x<=0?'0%':x<10?'<1%':Math.round(x/10)+'%';
+  return `${PLAYOFF[k]||'Playoffs'} ${pc(v[0])} · Title ${pc(v[v.length-1])} <span>as of ${esc(d.d.slice(5).replace('-','/'))}</span>`;
+}
+if(!favs.length){document.getElementById('lpmine').hidden=false;document.getElementById('lpteams').innerHTML='<p class="lp-hint">Press <b>Watch</b> on any team page and it shows up here with its next game, record and chances.</p>';}
+if(favs.length){
+  document.getElementById('lpmine').hidden=false;document.getElementById('lpminehint').textContent='Press Watch on a team page to add or remove';
+  document.getElementById('lpteams').innerHTML=favs.map((f,i)=>`<a class="lp-team" id="fav${i}" style="--c:var(--c-${f.k})" href="${f.k}/#/team/${f.id}"><span class="lg">${SPORTS_META[f.k].short}</span><b class="nm">Loading…</b></a>`).join('');
+  favs.forEach(async(f,i)=>{const box=document.getElementById('fav'+i);let t;try{t=await teamInfo(f.k,f.id)}catch(e){box.querySelector('.nm').textContent='Could not load this team';return}
+    box.innerHTML=`<span class="lg">${SPORTS_META[f.k].short}</span><span class="hd">${t.logo?`<img src="${esc(t.logo)}" alt="" data-alt="${esc(t.alt||'')}" onerror="if(this.dataset.alt&&this.src!==this.dataset.alt)this.src=this.dataset.alt;else this.style.visibility='hidden'">`:''}<b class="nm">${esc(t.name)}</b></span><span class="rec">${esc(t.line)}</span><span class="nx">${esc(t.next||'No game scheduled')}</span><span class="od"></span>`;
+    /* out of season, the last saved run describes a finished season: show nothing rather than stale chances */
+    if(!inSeason(f.k))return;const o=await teamOdds(f.k,f.id);box.querySelector('.od').innerHTML=o||'Open the Odds page once to see chances here';});
+}
 paint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
 document.getElementById('lpt').onclick=()=>{const r=document.documentElement;r.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('dm:theme',JSON.stringify(r.dataset.theme))}catch(e){}paint()};
 try{const t=JSON.parse(localStorage.getItem('dm:theme')||'null');if(t)document.documentElement.dataset.theme=t;paint()}catch(e){}

@@ -50,3 +50,17 @@
 .lp-card .badge.live{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
 .lp-card h2{font:700 36px/.95 var(--f-display);text-transform:uppercase;letter-spacing:0}
 .lp-card svg{color:color-mix(in srgb,var(--c) 75%,var(--fg))}
+
+/* your teams */
+.lp-mine{margin-bottom:22px}
+.lp-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.lp-team{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:14px;background:var(--bg2);box-shadow:var(--shadow);transition:transform .16s,border-color .16s}
+.lp-team:hover{transform:translateY(-2px);border-color:var(--c)}
+.lp-team .lg{font:600 10px var(--f-mono);letter-spacing:.14em;color:var(--c)}
+.lp-team .hd{display:flex;align-items:center;gap:9px;min-width:0}
+.lp-team .hd img{width:28px;height:28px;object-fit:contain;flex:none}
+.lp-team .nm{font:700 22px/1.05 var(--f-display);text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-team .rec,.lp-team .od{font:500 11.5px var(--f-mono);color:var(--fg3)}
+.lp-team .nx{font-weight:550}
+.lp-team .od span{opacity:.7}
+.lp-hint{margin:0;color:var(--fg2);font-size:13.5px}
