@@ -14,7 +14,11 @@ art.podium='<svg viewBox="0 0 240 72" fill="none" stroke="currentColor" stroke-w
 for(const k in SPORTS_META)if(!ACC[k])ACC[k]=[SPORTS_META[k].light||SPORTS_META[k].accent,SPORTS_META[k].accent];
 function paint(){const d=dark()?1:0;for(const k in ACC)document.documentElement.style.setProperty('--c-'+k,ACC[k][d]);}
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
-const cards=Object.entries(SPORTS_META).map(([k,m])=>`<a class="lp-card" href="${k}/" style="--c:var(--c-${k})"><span class="row1"><span class="lg">${m.short}</span><span class="badge" data-b="${k}"></span></span><h2>${m.name}</h2><p>${m.desc}</p>${art[k]||''}<span class="go">Open ${m.short} →</span></a>`).join('');
+/* sports that are playing come first. Each window is [month, day, month, day] and may wrap over New Year; a sport with none is always on. */
+const SEASONS={nfl:[9,1,2,15],nba:[10,15,6,25],nhl:[9,20,6,30],cfb:[8,20,1,25],cbb:[11,1,4,10],epl:[8,10,5,31],ucl:[9,10,6,5],mls:[2,20,12,10],wnba:[5,1,10,20],mlb:[3,20,11,5]};
+const inSeason=k=>{const w=SEASONS[k];if(!w)return true;const d=new Date(),v=(d.getMonth()+1)*100+d.getDate(),a=w[0]*100+w[1],b=w[2]*100+w[3];return a<=b?v>=a&&v<=b:v>=a||v<=b};
+const rank=k=>{const i=Object.keys(SEASONS).indexOf(k);return(inSeason(k)?0:100)+(i<0?50:i)};
+const cards=Object.entries(SPORTS_META).sort((a,b)=>rank(a[0])-rank(b[0])).map(([k,m])=>`<a class="lp-card" href="${k}/" style="--c:var(--c-${k})"><span class="row1"><span class="lg">${m.short}</span><span class="badge" data-b="${k}">${inSeason(k)?'':'Off season'}</span></span><h2>${m.name}</h2><p>${m.desc}</p>${art[k]||''}<span class="go">Open ${m.short} →</span></a>`).join('');
 document.body.appendChild(el(`<div class="lp">
 <div class="lp-top"><div class="lp-brand">Sports<b>Index</b></div><button class="lp-theme" id="lpt" aria-label="Toggle theme">Theme</button></div>
 <section class="lp-hero"><div class="eyebrow">${Object.keys(SPORTS_META).length} sites · one set of tools</div><h1>Every stat, <em>ranked</em> against the field.</h1><p>Pick a sport. Each site has the same toolkit: sortable leaderboards with percentile shading, a stat lab for building your own metrics, side-by-side compare, and charts drawn from public tracking data.</p></section>
