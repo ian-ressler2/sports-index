@@ -76,6 +76,7 @@ function nhlCurrentSeason() { const d = new Date(); return d.getFullYear() + (d.
 SPORT.standings = {
   divOrder: ['Atlantic', 'Metropolitan', 'Central', 'Pacific'],
   sort: s => s.pts + s.pct / 1000 + (s.rw || 0) / 1e6,
+  phoneLead: ['PTS'],
   cols: [
     { l: 'GP', k: 'gp' }, { l: 'W', k: 'w' }, { l: 'L', k: 'l' }, { l: 'OTL', k: 'otl' }, { l: 'PTS', k: 'pts' }, { l: 'P%', k: 'ptp', f: 'f3' }, { l: 'RW', k: 'rw' },
     { l: 'GF', k: 'gf' }, { l: 'GA', k: 'ga' }, { l: 'Diff', k: 'diff', f: 'sgi' }, { l: 'Home', k: 'home' }, { l: 'Away', k: 'road' }, { l: 'L10', k: 'l10' }, { l: 'Strk', k: 'streak' },

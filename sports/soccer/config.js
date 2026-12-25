@@ -67,6 +67,7 @@ function socCurrentSeason() { const d = new Date(); return SOC.cal ? d.getFullYe
 SPORT.standings = {
   divOrder: [],
   sort: s => s.pts * 1e6 + s.gd * 1e3 + s.gf,
+  phoneLead: ['PTS', 'GD'],
   cols: [
     { l: 'P', k: 'gp', desc: 'Matches played' }, { l: 'W', k: 'w' }, { l: 'D', k: 't' }, { l: 'L', k: 'l' }, { l: 'GF', k: 'gf' }, { l: 'GA', k: 'ga' }, { l: 'GD', k: 'gd', f: 'sgi' }, { l: 'PTS', k: 'pts' }, { l: 'PTS/G', k: 'ppg', f: 'f2' },
   ],

@@ -268,3 +268,8 @@ label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
   .toolbar .ctl .ffind{flex:1;width:0!important;min-width:0}
   .toolbar:not(.open)>:not(.ctl),.toolbar:not(.open)>.ctl>:not(.ffind):not(.fbtn){display:none}
 }
+/* standings on phones: the team stays put while the other columns scroll */
+@media (max-width:700px){
+  table.std td:first-child,table.std th:first-child{position:sticky;left:0;z-index:1;background:var(--bg2)}
+  table.std td,table.std th{padding-inline:7px}
+}
