@@ -112,6 +112,34 @@ async function seasonSimulate(D, S, data, N, seed, prog, alive) {
 
 const oddsPct = p => !isFinite(p) || p <= 0 ? '–' : p >= .9995 ? '100%' : p < .001 ? '<0.1%' : p < .1 ? (p * 100).toFixed(1) + '%' : Math.round(p * 100) + '%';
 
+/* the chances a sport reports: [key, short label, what it means] */
+const seasonCols = S => S.cols || [['made', 'Playoffs', 'Chance to make the playoffs' + (S.madeNote || '')], ['div', 'Division', 'Chance to finish first in the division'], ['top', S.topLabel, S.topDesc], ['conf', S.finalLabel, 'Chance to reach the championship round'], ['champ', 'Title', 'Chance to win the championship']].filter(c => !(S.noDiv && c[0] === 'div'));
+
+/* one team's chances, for its own page: the same seed and size as the Odds page, so the two agree. Returns the panel at once and fills it in; it stays hidden when there is nothing current to say. */
+function teamOddsPanel(D, id) {
+  const S = SPORT.season; if (!S || D.season !== SPORT.seasons.current) return null;
+  const body = h('div', {}), box = h('div', { class: 'panel pad todds', style: { marginTop: '14px' } }, h('div', { class: 'row sb' }, h('h2', {}, 'Season chances'), h('a', { class: 'cap', href: href('/odds') }, 'Every team →')), body);
+  const alive = () => box.isConnected;
+  const run = async () => {
+    mount(body, h('div', { class: 'cap' }, 'Simulating the rest of the season…'));
+    try {
+      const market = marketOdds(D, S), data = await S.games(D, () => { });
+      if (D.final) data.rem = [];
+      const res = await seasonSimulate(D, S, data, 2000, 'v1', null, alive), mkt = await market; if (!res || !alive()) return;
+      const r = res.rows.get(id), price = mkt?.prices.get(id);
+      /* nothing played or scheduled in the last month or ahead, and no market price: the season is history, so say nothing */
+      const since = Date.now() - 30 * 86400e3, current = [...data.cur, ...data.rem, ...(data.post || [])].some(g => Date.parse(g.t) > since);
+      if (!r || (price == null && !current)) { box.remove(); return; }
+      const tile = (k, v, tip) => `<div class="tile" title="${esc(tip || '')}"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+      mount(body, h('div', { class: 'tiles', style: { marginTop: '10px' }, html: seasonCols(S).map(([k, l, d]) => tile(l, oddsPct(r[k]), d)).join('') + (price == null ? '' : tile('Market title price', oddsPct(price), 'What traders are paying on Polymarket. Not this site’s model and not betting advice.')) }));
+    } catch (e) { if (alive()) mount(body, h('div', { class: 'cap' }, 'The chances could not be worked out just now.')); }
+  };
+  /* college sports have hundreds of schedules to read, so there it waits to be asked */
+  if (D.teams.size > 60) mount(body, h('button', { class: 'btn sm', type: 'button', style: { marginTop: '10px' }, onclick: run }, 'Work out this team’s chances'));
+  else setTimeout(run);
+  return box;
+}
+
 App.pages.odds = async function ({ q, D, el }) {
   const S = SPORT.season; if (!S) return pageNotFound({ el });
   let N = [1000, 2000, 5000].includes(+q.n) ? +q.n : 2000, seed = q.x || 'v1'; let token = 0;
@@ -138,8 +166,7 @@ App.pages.odds = async function ({ q, D, el }) {
     return `<td class="opt" title="${esc(tip)}"><span style="display:inline-flex;align-items:center;gap:6px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><small style="color:${col};min-width:30px;text-align:right">${ch > 0 ? '▲' : ch < 0 ? '▼' : ''}${ch ? Math.abs(ch) : '–'}</small></span></td>`;
   };
   const gk = t => S.groupBy ? S.groupBy(t) : t.lg, lgs = [...new Set([...D.teams.values()].filter(t => res.rows.has(t.id)).map(gk))].sort();
-  const cols = [['made', 'Playoffs', 'Chance to make the playoffs' + (S.madeNote || '')], ['div', 'Division', 'Chance to finish first in the division'], ['top', S.topLabel, S.topDesc], ['conf', S.finalLabel, 'Chance to reach the championship round'], ['champ', 'Title', 'Chance to win the championship']].filter(c => !(S.noDiv && c[0] === 'div'));
-  if (S.cols) { cols.length = 0; cols.push(...S.cols); }
+  const cols = seasonCols(S);
   /* sports the daily job could not save: this browser keeps its own day-by-day copy and draws the trend from it */
   if (App.season === SPORT.seasons.current && !hist) { try {
     const key = `oddsHist:${SPORT.id || location.pathname}:${App.season}`, d0 = new Date(), day = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;

@@ -45,6 +45,6 @@ App.pages.team = async function ({ path, D, el }) {
     return h('div', { class: 'panel' }, h('div', { class: 'hd' }, h('h2', {}, R.title), h('small', {}, rows.length + ' players · shading is percentile among all qualified')), h('div', { class: 'sc', style: { padding: '4px 4px 6px', maxHeight: '70vh' }, html: `<table class="dt"><thead><tr><th style="text-align:left">Player</th><th>Pos</th>${th}</tr></thead><tbody>${body || '<tr><td colspan="12" class="empty">None.</td></tr>'}</tbody></table>` }));
   });
   const left = bars.slice(0, Math.ceil(bars.length / 2)), right = [...bars.slice(Math.ceil(bars.length / 2)), arc].filter(Boolean);
-  mount(el, header, h('div', { class: 'grid2', style: { alignItems: 'start', marginTop: '14px' } }, h('div', { class: 'stack' }, left), h('div', { class: 'stack' }, right)), h('div', { class: 'stack', style: { marginTop: '14px' } }, rosters));
+  mount(el, ...[header, teamOddsPanel(D, id)].filter(Boolean), h('div', { class: 'grid2', style: { alignItems: 'start', marginTop: '14px' } }, h('div', { class: 'stack' }, left), h('div', { class: 'stack' }, right)), h('div', { class: 'stack', style: { marginTop: '14px' } }, rosters));
   if (T.arc) T.arc.draw(D, id, $('#tarc'));
 };

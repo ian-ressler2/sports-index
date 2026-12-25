@@ -5,14 +5,14 @@ SPORT.season = {
   topLabel: 'First-round bye', topDesc: 'Chance to be a top-two seed and skip the wild-card round', finalLabel: 'World Series',
   rec: s => `${s.w}-${s.l}`,
   async games(D, prog) {
-    const yr = y => getJSON(`${API}/schedule?sportId=1&season=${y}&gameType=R&fields=dates,games,gamePk,status,abstractGameState,teams,home,away,team,id,score`).then(j => (j.dates || []).flatMap(d => d.games).map(g => ({ id: g.gamePk, h: g.teams.home.team.id, a: g.teams.away.team.id, hs: g.teams.home.score, as: g.teams.away.score, final: g.status?.abstractGameState === 'Final' })));
+    const yr = y => getJSON(`${API}/schedule?sportId=1&season=${y}&gameType=R&fields=dates,games,gamePk,gameDate,status,abstractGameState,teams,home,away,team,id,score`).then(j => (j.dates || []).flatMap(d => d.games).map(g => ({ id: g.gamePk, t: g.gameDate, h: g.teams.home.team.id, a: g.teams.away.team.id, hs: g.teams.home.score, as: g.teams.away.score, final: g.status?.abstractGameState === 'Final' })));
     const cur = await yr(D.season); prog && prog(.5);
     let prev = []; try { prev = (await yr(D.season - 1)).filter(g => g.final); } catch (e) { /* only a prior */ }
     prog && prog(1); const fin = g => g.final && isFinite(g.hs) && isFinite(g.as);
     /* postseason games already played (wild card through World Series) so the replay starts from the real series scores */
     let post = []; try {
       const j = await getJSON(`${API}/schedule?sportId=1&season=${D.season}&gameType=F,D,L,W&fields=dates,games,gamePk,gameDate,status,abstractGameState,teams,home,away,team,id,score`);
-      post = (j.dates || []).flatMap(d => d.games).filter(g => g.status?.abstractGameState === 'Final').sort((a, b) => a.gameDate < b.gameDate ? -1 : 1).map(g => ({ h: g.teams.home.team.id, a: g.teams.away.team.id, hs: g.teams.home.score, as: g.teams.away.score }));
+      post = (j.dates || []).flatMap(d => d.games).filter(g => g.status?.abstractGameState === 'Final').sort((a, b) => a.gameDate < b.gameDate ? -1 : 1).map(g => ({ t: g.gameDate, h: g.teams.home.team.id, a: g.teams.away.team.id, hs: g.teams.home.score, as: g.teams.away.score }));
     } catch (e) { /* replay from the seeds */ }
     return { cur: cur.filter(fin), rem: cur.filter(g => !g.final), prev, post };
   },
