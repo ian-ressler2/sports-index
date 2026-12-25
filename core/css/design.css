@@ -261,3 +261,10 @@ label.fld{height:auto;padding:0;border:0;background:none;border-radius:0}
 @container (max-width:340px){.lead .star{gap:10px;padding:12px 10px}.lead .star .av{width:52px!important;height:52px!important}}
 /* with the full nav beside it there is no room for the search label: keep the icon and shortcut */
 @media (min-width:761px) and (max-width:1500px){.top .sbtn{flex:none;min-width:0}.top .sbtn span{display:none}}
+/* leaderboard filters fold away on phones */
+.toolbar .fbtn{display:none}
+@media (max-width:700px){
+  .toolbar .fbtn{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .toolbar .ctl .ffind{flex:1;width:0!important;min-width:0}
+  .toolbar:not(.open)>:not(.ctl),.toolbar:not(.open)>.ctl>:not(.ffind):not(.fbtn){display:none}
+}

@@ -23,7 +23,7 @@ App.pages.stats = async function ({ path, q, D, el }) {
 
   /* toolbar */
   const tb = h('div', { class: 'toolbar' });
-  const sitRow = h('div', { class: 'sit' }); const ctlRow = h('div', { class: 'row' });
+  const sitRow = h('div', { class: 'sit' }); const ctlRow = h('div', { class: 'row ctl' });
   const twrap = h('div', { class: 'tw' }), noteEl = h('div', { class: 'note' }, sourceNote());
   const panel = h('div', { class: 'panel' }, tb, twrap, noteEl);
 
@@ -48,7 +48,10 @@ App.pages.stats = async function ({ path, q, D, el }) {
   }
   function ctlUI() {
     const kids = [];
-    kids.push(h('input', { class: 'fld', placeholder: isTeam ? 'Filter teams' : 'Filter players or teams', value: S.f, style: { width: '210px' }, 'aria-label': 'Filter', oninput: debounce(e => { S.f = e.target.value; S.n = 100; sync(); draw(); }, 120) }));
+    kids.push(h('input', { class: 'fld ffind', placeholder: isTeam ? 'Filter teams' : 'Filter players or teams', value: S.f, style: { width: '210px' }, 'aria-label': 'Filter', oninput: debounce(e => { S.f = e.target.value; S.n = 100; sync(); draw(); }, 120) }));
+    /* phones: everything but the search box sits behind this button, so the table starts on the first screen */
+    const on = (S.pos ? 1 : 0) + (S.team ? 1 : 0) + (S.situ ? 1 : 0) + (S.qual ? 0 : 1);
+    kids.push(h('button', { class: 'btn sm fbtn', type: 'button', 'aria-expanded': String(tb.classList.contains('open')), html: ICON.filter.replace('<svg', '<svg width="14" height="14"') + ' Filters' + (on ? ` <b>${on}</b>` : ''), onclick: e => e.currentTarget.setAttribute('aria-expanded', String(tb.classList.toggle('open'))) }));
     if (!isTeam) {
       const thr = S.situ ? (meta.sitThr?.label || meta.thr.label) : meta.thr.label;
       if (!S.situ) kids.push(toggle(h('span', {}, 'Qualified ', h('span', { class: 'mono dim' }, meta.qualText(D))), S.qual, v => { S.qual = v; S.n = 100; sync(); ctlUI(); draw(); }));
