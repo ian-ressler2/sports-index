@@ -40,9 +40,13 @@ async function scores(k){
   const j=await json(`https://site.web.api.espn.com/apis/site/v2/sports/${LG[k]}/scoreboard?dates=${ymd}&limit=100`);
   return (j.events||[]).map(e=>{const c=e.competitions?.[0];if(!c)return null;const tm=w=>{const x=c.competitors.find(z=>z.homeAway===w);return x&&{name:x.team.shortDisplayName||x.team.displayName,logo:x.team.logo||'',score:+x.score}};const away=tm('away'),home=tm('home');return away&&home&&{k,id:e.id,state:c.status.type.state,t:e.date,status:c.status.type.shortDetail,away,home}}).filter(Boolean);
 }
+/* ESPN and MLB both draw a second logo for dark backgrounds; the ordinary one is the fallback and what the light theme shows */
+const darkLogo=u=>/espncdn\.com\/i\/teamlogos\/\w+\/500\//.test(u)?u.replace('/500/','/500-dark/'):/mlbstatic\.com\/team-logos\/\d+\.svg$/.test(u)?u.replace('team-logos/','team-logos/team-cap-on-dark/'):u;
+const logo=u=>`<img src="${esc(dark()?darkLogo(u):u)}" data-l="${esc(u)}" alt="" onerror="if(this.getAttribute('src')!==this.dataset.l)this.src=this.dataset.l;else this.style.visibility='hidden'">`;
+const relogo=()=>document.querySelectorAll('img[data-l]').forEach(i=>{i.style.visibility='';i.src=dark()?darkLogo(i.dataset.l):i.dataset.l});
 function gameHTML(g){
   const m=SPORTS_META[g.k],live=g.state==='in';
-  const row=(t,o)=>`<div class="r${g.state==='post'&&t.score<o.score?' l':''}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<i></i>'}<span>${esc(t.name)}</span><b>${g.state==='pre'?'':esc(t.score)}</b></div>`;
+  const row=(t,o)=>`<div class="r${g.state==='post'&&t.score<o.score?' l':''}">${t.logo?logo(t.logo):'<i></i>'}<span>${esc(t.name)}</span><b>${g.state==='pre'?'':esc(t.score)}</b></div>`;
   return `<a class="lp-game${live?' live':''}" style="--c:var(--c-${g.k})" href="${g.k}/#/${g.state==='pre'?'today':'game/'+encodeURIComponent(g.id)}"><div class="st"><em>${m.short}</em>${live?'<span class="dot"></span>':''}<span>${esc(g.state==='pre'?clock(g.t):g.status)}</span></div>${row(g.away,g.home)}${row(g.home,g.away)}</a>`;
 }
 const found={};
@@ -80,7 +84,7 @@ async function teamInfo(k,id){
   const st=e=>e.competitions[0].status?.type?.state,e=ev.find(x=>st(x)==='in')||ev.find(x=>st(x)==='pre')||ev.filter(x=>st(x)==='post').pop();let next='';
   if(e){const c=e.competitions[0],me=c.competitors.find(x=>String(x.team.id)===String(id)),op=c.competitors.find(x=>x!==me),at=me?.homeAway==='home'?'vs':'@',nm=op?.team.abbreviation||'',sc=x=>x?.score?.displayValue??x?.score??'';
     next=st(e)==='pre'?`${at} ${nm} · ${when(e.date)}`:`${st(e)==='in'?'Live':'Last'} ${sc(me)}-${sc(op)} ${at} ${nm}`;}
-  return{name:t.displayName,logo:dark()?String(t.logo||'').replace('/500/','/500-dark/'):t.logo||'',alt:t.logo||'',line:[t.recordSummary,t.standingSummary].filter(Boolean).join(' · '),next};
+  return{name:t.displayName,logo:t.logo||'',line:[t.recordSummary,t.standingSummary].filter(Boolean).join(' · '),next};
 }
 /* odds come from the daily file where the site has one, otherwise from the run this browser last saved on the Odds page */
 const PLAYOFF={epl:'Top 4',ucl:'Knockouts',cfb:'Playoff',cbb:'NCAA field'};
@@ -96,11 +100,11 @@ if(favs.length){
   document.getElementById('lpmine').hidden=false;document.getElementById('lpminehint').textContent='Press Watch on a team page to add or remove';
   document.getElementById('lpteams').innerHTML=favs.map((f,i)=>`<a class="lp-team" id="fav${i}" style="--c:var(--c-${f.k})" href="${f.k}/#/team/${f.id}"><span class="lg">${SPORTS_META[f.k].short}</span><b class="nm">Loading…</b></a>`).join('');
   favs.forEach(async(f,i)=>{const box=document.getElementById('fav'+i);let t;try{t=await teamInfo(f.k,f.id)}catch(e){box.querySelector('.nm').textContent='Could not load this team';return}
-    box.innerHTML=`<span class="lg">${SPORTS_META[f.k].short}</span><span class="hd">${t.logo?`<img src="${esc(t.logo)}" alt="" data-alt="${esc(t.alt||'')}" onerror="if(this.dataset.alt&&this.src!==this.dataset.alt)this.src=this.dataset.alt;else this.style.visibility='hidden'">`:''}<b class="nm">${esc(t.name)}</b></span><span class="rec">${esc(t.line)}</span><span class="nx">${esc(t.next||'No game scheduled')}</span><span class="od"></span>`;
+    box.innerHTML=`<span class="lg">${SPORTS_META[f.k].short}</span><span class="hd">${t.logo?logo(t.logo):''}<b class="nm">${esc(t.name)}</b></span><span class="rec">${esc(t.line)}</span><span class="nx">${esc(t.next||'No game scheduled')}</span><span class="od"></span>`;
     /* out of season, the last saved run describes a finished season: show nothing rather than stale chances */
     if(!inSeason(f.k))return;const o=await teamOdds(f.k,f.id);box.querySelector('.od').innerHTML=o||'Open the Odds page once to see chances here';});
 }
-paint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
-document.getElementById('lpt').onclick=()=>{const r=document.documentElement;r.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('dm:theme',JSON.stringify(r.dataset.theme))}catch(e){}paint()};
-try{const t=JSON.parse(localStorage.getItem('dm:theme')||'null');if(t)document.documentElement.dataset.theme=t;paint()}catch(e){}
+paint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint();relogo()});
+document.getElementById('lpt').onclick=()=>{const r=document.documentElement;r.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('dm:theme',JSON.stringify(r.dataset.theme))}catch(e){}paint();relogo()};
+try{const t=JSON.parse(localStorage.getItem('dm:theme')||'null');if(t)document.documentElement.dataset.theme=t;paint();relogo()}catch(e){}
 })();
